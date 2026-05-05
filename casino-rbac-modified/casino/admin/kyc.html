@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KYC Management — 777Casino Admin</title>
+  <link rel="stylesheet" href="../css/admin.css"/>
+  <style>
+    .kyc-wrap{padding:20px;max-width:1100px;margin:0 auto}
+    .page-title{font-size:18px;font-weight:500;margin-bottom:4px}
+    .page-sub{font-size:13px;color:var(--text2);margin-bottom:20px}
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+    .stat-card{background:var(--bg3);border-radius:var(--radius);padding:12px 14px}
+    .stat-label{font-size:11px;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+    .stat-val{font-size:22px;font-weight:600}
+    .card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:16px}
+    .card-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .card-title{font-size:13px;font-weight:500}
+    .filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+    .filters select,.filters input{font-size:12px;padding:6px 10px}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th{text-align:left;padding:7px 10px;color:var(--text2);border-bottom:0.5px solid var(--border);font-weight:400;white-space:nowrap}
+    td{padding:10px 10px;border-bottom:0.5px solid var(--border);color:var(--text);white-space:nowrap}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:var(--bg3)}
+    .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:500}
+    .b-active,.b-approved{background:rgba(29,158,117,.12);color:#0F6E56}
+    .b-pending,.b-kyc_pending{background:rgba(186,117,23,.12);color:#633806}
+    .b-suspended,.b-rejected{background:rgba(226,75,74,.12);color:#A32D2D}
+    .actions{display:flex;gap:6px}
+    .btn-approve{padding:4px 10px;font-size:11px;border-radius:var(--radius);cursor:pointer;border:0.5px solid #1D9E75;background:transparent;color:#1D9E75}
+    .btn-approve:hover{background:rgba(29,158,117,.1)}
+    .btn-reject{padding:4px 10px;font-size:11px;border-radius:var(--radius);cursor:pointer;border:0.5px solid #E24B4A;background:transparent;color:#E24B4A}
+    .btn-reject:hover{background:rgba(226,75,74,.1)}
+    .btn-view{padding:4px 10px;font-size:11px;border-radius:var(--radius);cursor:pointer;border:0.5px solid var(--border2);background:transparent;color:var(--text2)}
+    .btn-view:hover{background:var(--bg3)}
+    .empty-state{text-align:center;color:var(--text2);padding:40px;font-size:13px}
+    .checklist{display:flex;flex-direction:column;gap:8px}
+    .check-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg3);border-radius:var(--radius);font-size:13px}
+    .check-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+    .ci-ok{background:rgba(29,158,117,.15);color:#1D9E75}
+    .ci-no{background:rgba(186,117,23,.15);color:#BA7517}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;align-items:center;justify-content:center}
+    .modal-overlay.open{display:flex}
+    .modal{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius-lg);padding:24px;width:100%;max-width:480px}
+    .modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:15px;font-weight:500}
+    .modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text2)}
+    .form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+    .form-group label{font-size:12px;color:var(--text2)}
+    textarea{background:var(--bg3);border:0.5px solid var(--border2);color:var(--text);border-radius:var(--radius);padding:8px 10px;font-size:13px;width:100%;resize:vertical;outline:none}
+  </style>
+</head>
+<body>
+<div class="kyc-wrap">
+  <div class="page-title">KYC Verification</div>
+  <div class="page-sub">Review and approve player identity documents</div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Pending Review</div><div class="stat-val" id="st-pending" style="color:#BA7517">—</div></div>
+    <div class="stat-card"><div class="stat-label">Approved Today</div><div class="stat-val" id="st-approved" style="color:#1D9E75">—</div></div>
+    <div class="stat-card"><div class="stat-label">Rejected Today</div><div class="stat-val" id="st-rejected" style="color:#E24B4A">—</div></div>
+    <div class="stat-card"><div class="stat-label">Total Verified</div><div class="stat-val" id="st-total">—</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <span class="card-title">KYC Queue</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn-view" onclick="loadKYC()">↻ Refresh</button>
+      </div>
+    </div>
+    <div class="filters">
+      <select id="kyc-status-f" onchange="loadKYC()">
+        <option value="kyc_pending">Pending</option>
+        <option value="">All</option>
+        <option value="active">Approved</option>
+        <option value="suspended">Rejected</option>
+      </select>
+      <input id="kyc-search" placeholder="Search username..." oninput="loadKYC()" style="max-width:180px"/>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+            
+            <th>Balance</th>
+            <th>Status</th>
+            <th>Joined</th>
+            <th>Checklist</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="kyc-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Reject reason modal -->
+<div class="modal-overlay" id="modal-reject">
+  <div class="modal">
+    <div class="modal-hdr"><span>Reject KYC</span><button class="modal-close" onclick="closeModal('reject')">✕</button></div>
+    <div class="form-group">
+      <label>Reason for rejection</label>
+      <textarea id="reject-reason" rows="3" placeholder="Document unclear, ID expired, mismatch..."></textarea>
+    </div>
+    <button class="btn-primary full" style="margin-top:4px" onclick="confirmReject()">Confirm Rejection</button>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+'use strict';
+const fmt = v => '$' + parseFloat(v||0).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+let pendingRejectId = null;
+let allPlayers = [];
+
+const KYC_CHECKS = ['ID Document', 'Selfie', 'Proof of Address', 'Age Verification'];
+
+window.addEventListener('DOMContentLoaded', async () => {
+  if (!Auth.isLoggedIn()) { window.location.href = 'index.html'; return; }
+  loadKYC();
+});
+
+async function loadKYC() {
+  const tbody  = document.getElementById('kyc-tbody');
+  tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Loading from database...</td></tr>';
+
+  try {
+    const status = document.getElementById('kyc-status-f').value;
+    const search = document.getElementById('kyc-search').value.toLowerCase();
+    const params = { limit: 200 };
+    if (status) params.status = status;
+    if (search) params.search = search;
+
+    const { users } = await API.getUsers(params);
+    allPlayers = users.filter(u => u.role === 'user');
+
+    // Update stats
+    document.getElementById('st-pending').textContent  = allPlayers.filter(u=>u.status==='kyc_pending').length;
+    document.getElementById('st-approved').textContent = allPlayers.filter(u=>u.status==='active').length;
+    document.getElementById('st-rejected').textContent = allPlayers.filter(u=>u.status==='suspended').length;
+    document.getElementById('st-total').textContent    = allPlayers.length;
+
+    if (!allPlayers.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No players found matching filters</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = allPlayers.map(u => {
+      const isPending   = u.status === 'kyc_pending';
+      const isApproved  = u.status === 'active';
+      const badgeCls    = isPending ? 'b-kyc_pending' : isApproved ? 'b-approved' : 'b-rejected';
+      const badgeTxt    = isPending ? 'KYC Pending' : isApproved ? 'Verified' : 'Rejected';
+
+      // Random checklist state for demo
+      const seed = u.id.charCodeAt(0);
+      const checks = KYC_CHECKS.map((c,i) => ({
+        label: c,
+        ok: isPending ? (seed + i) % 3 !== 0 : isApproved,
+      }));
+
+      const checkIcons = checks.map(c =>
+        `<span title="${c.label}" style="font-size:12px">${c.ok ? '✅' : '⏳'}</span>`
+      ).join(' ');
+
+      const actions = isPending
+        ? `<div class="actions">
+            <button class="btn-approve" onclick="approveKYC('${u.id}',this)">✓ Approve</button>
+            <button class="btn-reject"  onclick="openReject('${u.id}')">✕ Reject</button>
+            <a href="player.html?id=${u.id}" class="btn-view">View →</a>
+           </div>`
+        : `<a href="player.html?id=${u.id}" class="btn-view">View →</a>`;
+
+      return `<tr id="kyc-row-${u.id}">
+        <td style="font-weight:500">${u.username}</td>
+        
+        <td style="font-weight:600;color:var(--purple)">${fmt(u.balance)}</td>
+        <td><span class="badge ${badgeCls}" id="badge-${u.id}">${badgeTxt}</span></td>
+        <td style="font-size:11px;color:var(--text3)">${u.created_at?.slice(0,10)||'—'}</td>
+        <td>${checkIcons}</td>
+        <td id="actions-${u.id}">${actions}</td>
+      </tr>`;
+    }).join('');
+  } catch(err) {
+    tbody.innerHTML = `<tr><td colspan="7" style="color:#E24B4A;padding:16px">${err.message}</td></tr>`;
+  }
+}
+
+async function approveKYC(userId, btn) {
+  showLoading(btn, '...');
+  try {
+    // Activate user by updating status
+    await API.updateUser(userId, { status: 'active' });
+    document.getElementById('badge-' + userId).className   = 'badge b-approved';
+    document.getElementById('badge-' + userId).textContent = 'Verified';
+    document.getElementById('actions-' + userId).innerHTML = `<a href="player.html?id=${userId}" class="btn-view">View →</a>`;
+    showToast('KYC approved ✅');
+    // Update stats
+    document.getElementById('st-pending').textContent  = Math.max(0, parseInt(document.getElementById('st-pending').textContent||0) - 1);
+    document.getElementById('st-approved').textContent = parseInt(document.getElementById('st-approved').textContent||0) + 1;
+  } catch(err) { showToast(err.message, 'error'); hideLoading(btn); }
+}
+
+function openReject(userId) {
+  pendingRejectId = userId;
+  document.getElementById('reject-reason').value = '';
+  document.getElementById('modal-reject').classList.add('open');
+}
+
+async function confirmReject() {
+  if (!pendingRejectId) return;
+  const reason = document.getElementById('reject-reason').value.trim() || 'KYC rejected';
+  try {
+    await API.suspendUser(pendingRejectId);
+    document.getElementById('badge-' + pendingRejectId).className   = 'badge b-rejected';
+    document.getElementById('badge-' + pendingRejectId).textContent = 'Rejected';
+    document.getElementById('actions-' + pendingRejectId).innerHTML = `<a href="player.html?id=${pendingRejectId}" class="btn-view">View →</a>`;
+    showToast('KYC rejected');
+    closeModal('reject');
+    document.getElementById('st-pending').textContent  = Math.max(0, parseInt(document.getElementById('st-pending').textContent||0) - 1);
+    document.getElementById('st-rejected').textContent = parseInt(document.getElementById('st-rejected').textContent||0) + 1;
+  } catch(err) { showToast(err.message, 'error'); }
+}
+
+function closeModal(id) { document.getElementById('modal-'+id)?.classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+</script>
+</body>
+</html>

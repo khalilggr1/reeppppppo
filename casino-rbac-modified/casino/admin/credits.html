@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Credit Management — 777Casino Admin</title>
+  <link rel="stylesheet" href="../css/admin.css"/>
+  <style>
+    .credits-wrap{padding:20px;max-width:1200px;margin:0 auto}
+    .page-title{font-size:18px;font-weight:500;margin-bottom:6px}
+    .page-sub{font-size:13px;color:var(--text2);margin-bottom:20px}
+
+    /* My balance */
+    .my-balance-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    .mbc-info{display:flex;align-items:center;gap:14px}
+    .mbc-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;flex-shrink:0}
+    .mbc-name{font-size:15px;font-weight:500}
+    .mbc-role{font-size:12px;color:var(--text2);margin-top:2px}
+    .mbc-balance-wrap{text-align:right}
+    .mbc-label{font-size:12px;color:var(--text2);margin-bottom:4px}
+    .mbc-amount{font-size:32px;font-weight:600;color:var(--purple)}
+
+    /* Hierarchy */
+    .hierarchy-bar{display:flex;align-items:center;gap:0;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:12px 20px;margin-bottom:20px;overflow-x:auto;gap:4px}
+    .h-node{padding:5px 16px;border-radius:99px;font-size:12px;font-weight:500;white-space:nowrap}
+    .h-node.me{outline:2px solid var(--purple);outline-offset:2px}
+    .h-arrow{color:var(--text3);font-size:14px;padding:0 4px}
+    .r-owner{background:#EEEDFE;color:#3C3489}
+    .r-super_agent{background:#E6F1FB;color:#0C447C}
+    .r-agent{background:#EAF3DE;color:#27500A}
+    .r-cashier{background:#FAEEDA;color:#633806}
+    .r-user{background:#F1EFE8;color:#444441}
+
+    /* Subordinates */
+    .subs-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .subs-title{font-size:14px;font-weight:500}
+    .subs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-bottom:24px}
+    .sub-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:16px}
+    .sub-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .sub-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+    .sub-name{font-size:13px;font-weight:500}
+    .sub-meta{font-size:11px;color:var(--text2)}
+    .sub-balance-box{background:var(--bg3);border-radius:var(--radius);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .sub-bal-label{font-size:11px;color:var(--text2)}
+    .sub-bal-val{font-size:18px;font-weight:600;color:var(--text)}
+    .sub-btns{display:flex;gap:8px}
+    .sub-btns button{flex:1;font-size:12px;padding:7px}
+    .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-left:auto}
+    .dot-active{background:#1D9E75}
+    .dot-pending{background:#BA7517}
+    .dot-suspended{background:#E24B4A}
+    .dot-kyc_pending{background:#BA7517}
+
+    /* Transfer modal */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;align-items:center;justify-content:center}
+    .modal-overlay.open{display:flex}
+    .modal-box{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius-lg);padding:28px;width:100%;max-width:420px}
+    .modal-header{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+    .modal-title{font-size:15px;font-weight:500}
+    .modal-close{margin-left:auto;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text2);line-height:1}
+    .type-badge{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:500}
+    .tb-deposit{background:rgba(29,158,117,.12);color:#1D9E75}
+    .tb-withdraw{background:rgba(226,75,74,.12);color:#E24B4A}
+    .target-info{background:var(--bg3);border-radius:var(--radius);padding:10px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px;font-size:13px}
+    .presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+    .preset{padding:5px 12px;border-radius:99px;border:0.5px solid var(--border2);font-size:12px;cursor:pointer;color:var(--text2);transition:all .1s}
+    .preset:hover{background:var(--purple);color:#fff;border-color:var(--purple)}
+    .balance-preview{background:var(--bg3);border-radius:var(--radius);padding:10px 14px;margin:10px 0;font-size:12px}
+    .bp-row{display:flex;justify-content:space-between;padding:3px 0}
+    .bp-ok{color:#1D9E75;font-weight:600}
+    .bp-err{color:#E24B4A;font-weight:600}
+
+    /* History */
+    .history-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:18px}
+    .history-title{font-size:13px;font-weight:500;margin-bottom:14px}
+    .txn-type-in{background:rgba(29,158,117,.1);color:#1D9E75;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:500}
+    .txn-type-out{background:rgba(226,75,74,.1);color:#E24B4A;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:500}
+
+    /* Loader */
+    .spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--purple);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+<div class="credits-wrap">
+  <div class="page-title">Credit Management</div>
+  <div class="page-sub">All balances are live from the database. Transfers update both sides instantly.</div>
+
+  <!-- Loading state -->
+  <div id="loading-state" style="text-align:center;padding:40px;color:var(--text2)">
+    <div class="spinner"></div> Loading from database...
+  </div>
+
+  <div id="main-content" style="display:none">
+    <!-- My balance -->
+    <div class="my-balance-card">
+      <div class="mbc-info">
+        <div class="mbc-avatar" id="my-avatar"></div>
+        <div>
+          <div class="mbc-name" id="my-name"></div>
+          <div class="mbc-role" id="my-role"></div>
+        </div>
+      </div>
+      <div class="mbc-balance-wrap">
+        <div class="mbc-label">My Balance (live)</div>
+        <div class="mbc-amount" id="my-balance-display">—</div>
+      </div>
+    </div>
+
+    <!-- Hierarchy -->
+    <div class="hierarchy-bar">
+      <div class="h-node r-owner" id="h-owner">Owner</div>
+      <div class="h-arrow">→</div>
+      <div class="h-node r-super_agent" id="h-super_agent">Super Agent</div>
+      <div class="h-arrow">→</div>
+      <div class="h-node r-agent" id="h-agent">Agent</div>
+      <div class="h-arrow">→</div>
+      <div class="h-node r-cashier" id="h-cashier">Cashier</div>
+      <div class="h-arrow">→</div>
+      <div class="h-node r-user" id="h-user">Player</div>
+    </div>
+
+    <!-- Subordinates -->
+    <div class="subs-header">
+      <div class="subs-title" id="subs-title">Loading...</div>
+      <input id="sub-search" placeholder="Search..." style="font-size:12px;padding:6px 10px;width:160px" oninput="filterSubs()"/>
+    </div>
+    <div class="subs-grid" id="subs-grid"></div>
+
+    <!-- History -->
+    <div class="history-card">
+      <div class="history-title">My Credit History (from database)</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Type</th><th>Amount</th><th>Counterpart</th><th>Balance Before</th><th>Balance After</th><th>Note</th><th>Date</th></tr></thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--text2)" id="history-meta"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Transfer Modal -->
+<div class="modal-overlay" id="transfer-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Transfer</span>
+      <span class="type-badge" id="modal-badge"></span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="target-info" id="modal-target-info"></div>
+    <div class="form-group">
+      <label>Amount ($)</label>
+      <input type="number" id="transfer-amount" min="0.01" step="0.01" placeholder="Enter amount" oninput="updatePreview()"/>
+    </div>
+    <div class="presets">
+      <div class="preset" onclick="setAmt(10)">$10</div>
+      <div class="preset" onclick="setAmt(50)">$50</div>
+      <div class="preset" onclick="setAmt(100)">$100</div>
+      <div class="preset" onclick="setAmt(500)">$500</div>
+      <div class="preset" onclick="setAmt(1000)">$1,000</div>
+      <div class="preset" onclick="setMax()">Max</div>
+    </div>
+    <div class="balance-preview" id="balance-preview"></div>
+    <div class="form-group" style="margin-top:10px">
+      <label>Note (optional)</label>
+      <input type="text" id="transfer-note" placeholder="Reason..."/>
+    </div>
+    <button class="btn-primary full" id="confirm-btn" onclick="confirmTransfer()" style="margin-top:12px" disabled>
+      Confirm Transfer
+    </button>
+    <div id="transfer-error" style="color:#E24B4A;font-size:12px;margin-top:8px;display:none"></div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+// ── State — only IDs and amounts, no balance copies ──────────
+let myData       = null;   // filled from API
+let allSubs      = [];     // filled from API
+let transferCtx  = null;   // { userId, username, role, currentBalance, type }
+
+const ROLE_COLORS = {
+  owner:       { bg:'#EEEDFE', text:'#3C3489' },
+  super_agent: { bg:'#E6F1FB', text:'#0C447C' },
+  agent:       { bg:'#EAF3DE', text:'#27500A' },
+  cashier:     { bg:'#FAEEDA', text:'#633806' },
+  user:        { bg:'#F1EFE8', text:'#444441' },
+};
+
+// ── Load everything from API ──────────────────────────────────
+async function loadAll() {
+  try {
+    const data = await apiFetch('/credits/balance');
+    myData   = data.me;
+    allSubs  = data.subordinates;
+
+    document.getElementById('loading-state').style.display  = 'none';
+    document.getElementById('main-content').style.display   = 'block';
+
+    renderMyCard();
+    renderHierarchy();
+    renderSubs(allSubs);
+    await loadHistory();
+  } catch (err) {
+    document.getElementById('loading-state').innerHTML =
+      `<div style="color:#E24B4A">Failed to load: ${err.message}</div>`;
+  }
+}
+
+// ── Render my balance card (from API data) ────────────────────
+function renderMyCard() {
+  const c = ROLE_COLORS[myData.role] || ROLE_COLORS.user;
+  const initials = myData.username.substring(0, 2).toUpperCase();
+  const avatarEl = document.getElementById('my-avatar');
+  avatarEl.textContent       = initials;
+  avatarEl.style.background  = c.bg;
+  avatarEl.style.color       = c.text;
+  document.getElementById('my-name').textContent    = myData.username;
+  document.getElementById('my-role').textContent    = myData.role.replace('_', ' ');
+  document.getElementById('my-balance-display').textContent = fmtMoney(myData.balance);
+}
+
+// ── Render hierarchy bar ──────────────────────────────────────
+function renderHierarchy() {
+  ['owner','super_agent','agent','cashier','user'].forEach(r => {
+    const el = document.getElementById('h-' + r);
+    if (el && r === myData.role) el.classList.add('me');
+  });
+}
+
+// ── Render subordinate cards ──────────────────────────────────
+function renderSubs(subs) {
+  const manages = myData.manages || 'users';
+  document.getElementById('subs-title').textContent =
+    `My ${manages}s — ${subs.length} accounts`;
+
+  if (!subs.length) {
+    document.getElementById('subs-grid').innerHTML =
+      '<div style="grid-column:1/-1;color:var(--text2);font-size:13px;padding:20px">No subordinates found.</div>';
+    return;
+  }
+
+  document.getElementById('subs-grid').innerHTML = subs.map(s => {
+    const c       = ROLE_COLORS[s.role] || ROLE_COLORS.user;
+    const initials = s.username.substring(0, 2).toUpperCase();
+    const dotCls  = 'dot-' + (s.status || 'active');
+    return `<div class="sub-card" id="sub-${s.id}">
+      <div class="sub-top">
+        <div class="sub-avatar" style="background:${c.bg};color:${c.text}">${initials}</div>
+        <div>
+          <div class="sub-name">${s.username}</div>
+          <div class="sub-meta">${s.role.replace('_',' ')}</div>
+        </div>
+        <div class="dot ${dotCls}" title="${s.status}"></div>
+      </div>
+      <div class="sub-balance-box">
+        <span class="sub-bal-label">Balance (live)</span>
+        <span class="sub-bal-val" id="bal-${s.id}">${fmtMoney(s.balance)}</span>
+      </div>
+      <div class="sub-btns">
+        <button class="btn-primary" onclick="openTransfer('${s.id}','${s.username}','${s.role}',${s.balance},'deposit')">↓ Deposit</button>
+        <button class="btn-sm" style="border-color:#E24B4A;color:#E24B4A" onclick="openTransfer('${s.id}','${s.username}','${s.role}',${s.balance},'withdraw')">↑ Withdraw</button>
+        <button class="btn-sm" style="border-color:#534AB7;color:#534AB7;flex:0;padding:7px 10px" title="Set Password" onclick="openSetPw('${s.id}','${s.username}')">🔑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterSubs() {
+  const q = document.getElementById('sub-search').value.toLowerCase();
+  renderSubs(allSubs.filter(s => s.username.toLowerCase().includes(q)));
+}
+
+// ── Load history from API ──────────────────────────────────────
+async function loadHistory() {
+  const tbody = document.getElementById('history-tbody');
+  tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text2)">Loading...</td></tr>';
+  try {
+    const { history } = await apiFetch('/credits/history');
+    if (!history.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text2);padding:20px">No transactions yet</td></tr>';
+      return;
+    }
+    tbody.innerHTML = history.map(t => {
+      const isIn  = t.type === 'credit_in';
+      const badge = isIn ? '<span class="txn-type-in">↓ Received</span>' : '<span class="txn-type-out">↑ Sent</span>';
+      return `<tr>
+        <td style="font-size:10px;color:var(--text3);font-family:monospace">${t.id}</td>
+        <td>${badge}</td>
+        <td style="font-weight:600;color:${isIn?'#1D9E75':'#E24B4A'}">${isIn?'+':'-'}${fmtMoney(t.amount)}</td>
+        <td style="font-weight:500">${t.counterpart_username || '—'}</td>
+        <td style="color:var(--text2)">${fmtMoney(t.balance_before)}</td>
+        <td style="font-weight:500">${fmtMoney(t.balance_after)}</td>
+        <td style="color:var(--text2);font-size:12px">${t.note || '—'}</td>
+        <td style="color:var(--text3);font-size:11px">${new Date(t.created_at).toLocaleString('en',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td>
+      </tr>`;
+    }).join('');
+    document.getElementById('history-meta').textContent = `${history.length} transactions loaded from database`;
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="8" style="color:#E24B4A;padding:16px">${err.message}</td></tr>`;
+  }
+}
+
+// ── Transfer modal ────────────────────────────────────────────
+function openTransfer(userId, username, role, currentBalance, type) {
+  transferCtx = { userId, username, role, currentBalance: parseFloat(currentBalance), type };
+
+  const isDeposit = type === 'deposit';
+  const c = ROLE_COLORS[role] || ROLE_COLORS.user;
+  const initials = username.substring(0, 2).toUpperCase();
+
+  document.getElementById('modal-title').textContent = isDeposit ? 'Deposit Credits' : 'Withdraw Credits';
+  document.getElementById('modal-badge').textContent  = isDeposit ? '↓ Deposit' : '↑ Withdraw';
+  document.getElementById('modal-badge').className    = 'type-badge ' + (isDeposit ? 'tb-deposit' : 'tb-withdraw');
+
+  document.getElementById('modal-target-info').innerHTML = `
+    <div style="width:34px;height:34px;border-radius:50%;background:${c.bg};color:${c.text};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0">${initials}</div>
+    <div>
+      <strong>${username}</strong> &nbsp;·&nbsp; ${role.replace('_',' ')}
+      <div style="font-size:11px;color:var(--text2);margin-top:2px">Current balance: <strong>${fmtMoney(currentBalance)}</strong></div>
+    </div>`;
+
+  document.getElementById('transfer-amount').value = '';
+  document.getElementById('transfer-note').value   = '';
+  document.getElementById('transfer-error').style.display = 'none';
+  document.getElementById('confirm-btn').disabled  = true;
+  updatePreview();
+  document.getElementById('transfer-modal').classList.add('open');
+  document.getElementById('transfer-amount').focus();
+}
+
+function closeModal() {
+  document.getElementById('transfer-modal').classList.remove('open');
+  transferCtx = null;
+}
+
+function setAmt(v) { document.getElementById('transfer-amount').value = v; updatePreview(); }
+function setMax() {
+  if (!transferCtx) return;
+  const max = transferCtx.type === 'deposit' ? myData.balance : transferCtx.currentBalance;
+  document.getElementById('transfer-amount').value = max.toFixed(2);
+  updatePreview();
+}
+
+function updatePreview() {
+  if (!transferCtx) return;
+  const amt       = parseFloat(document.getElementById('transfer-amount').value) || 0;
+  const isDeposit = transferCtx.type === 'deposit';
+  const myAfter   = isDeposit ? myData.balance - amt : myData.balance + amt;
+  const subAfter  = isDeposit ? transferCtx.currentBalance + amt : transferCtx.currentBalance - amt;
+  const myOk      = myAfter  >= 0;
+  const subOk     = subAfter >= 0;
+  const valid     = amt > 0 && myOk && subOk;
+
+  document.getElementById('balance-preview').innerHTML = `
+    <div class="bp-row">
+      <span style="color:var(--text2)">My balance after:</span>
+      <span class="${myOk?'bp-ok':'bp-err'}">${fmtMoney(myAfter)}</span>
+    </div>
+    <div class="bp-row">
+      <span style="color:var(--text2)">${transferCtx.username}'s balance after:</span>
+      <span class="${subOk?'bp-ok':'bp-err'}">${fmtMoney(subAfter)}</span>
+    </div>`;
+
+  document.getElementById('confirm-btn').disabled = !valid;
+}
+
+// ── Confirm transfer — calls API, reads response for new balances ──
+async function confirmTransfer() {
+  if (!transferCtx) return;
+  const amt  = parseFloat(document.getElementById('transfer-amount').value);
+  const note = document.getElementById('transfer-note').value.trim();
+  const btn  = document.getElementById('confirm-btn');
+  const errEl = document.getElementById('transfer-error');
+
+  showLoading(btn, 'Processing...');
+  errEl.style.display = 'none';
+
+  try {
+    let result;
+
+    if (transferCtx.type === 'deposit') {
+      result = await apiFetch('/credits/deposit', {
+        method: 'POST',
+        body: JSON.stringify({ to_user_id: transferCtx.userId, amount: amt, note }),
+      });
+      // Update displays from API response — never compute locally
+      myData.balance = result.sender.new_balance;
+    } else {
+      result = await apiFetch('/credits/withdraw', {
+        method: 'POST',
+        body: JSON.stringify({ from_user_id: transferCtx.userId, amount: amt, note }),
+      });
+      myData.balance = result.to.new_balance;
+    }
+
+    // Update MY balance display from API response
+    document.getElementById('my-balance-display').textContent = fmtMoney(myData.balance);
+
+    // Update subordinate balance display from API response
+    const newSubBalance = transferCtx.type === 'deposit'
+      ? result.receiver.new_balance
+      : result.from.new_balance;
+
+    const subBalEl = document.getElementById('bal-' + transferCtx.userId);
+    if (subBalEl) subBalEl.textContent = fmtMoney(newSubBalance);
+
+    // Update allSubs array from API response
+    const sub = allSubs.find(s => s.id === transferCtx.userId);
+    if (sub) sub.balance = newSubBalance;
+
+    showToast(result.message, 'success');
+    closeModal();
+    await loadHistory(); // reload history from DB
+
+  } catch (err) {
+    errEl.textContent     = err.message;
+    errEl.style.display   = 'block';
+  } finally {
+    hideLoading(btn);
+  }
+}
+
+// ── Helpers ───────────────────────────────────────────────────
+function fmtMoney(v) {
+  return '$' + (parseFloat(v) || 0).toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// Close modal on backdrop click
+document.getElementById('transfer-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ── WebSocket: receive balance update pushed from server ───────
+function initSocket() {
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/socket.io-client@4.7.2/dist/socket.io.min.js';
+  script.onload = () => {
+    const sock = window.io('http://localhost:5000', {
+      auth: { token: Auth.getToken() },
+      transports: ['websocket', 'polling'],
+    });
+    // When server pushes my new balance (after someone transfers to me), update display
+    sock.on('balance:update', ({ balance }) => {
+      if (myData) {
+        myData.balance = balance;
+        document.getElementById('my-balance-display').textContent = fmtMoney(balance);
+      }
+    });
+  };
+  document.head.appendChild(script);
+}
+
+// ── Boot ──────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const user = Auth.getUser();
+  if (!user || user.role === 'user') { window.location.href = '/'; return; }
+  loadAll();
+  initSocket();
+});
+</script>
+
+<!-- SET PASSWORD MODAL -->
+<div class="modal-overlay" id="credits-pw-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;align-items:center;justify-content:center">
+  <div style="background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius-lg);padding:24px;width:100%;max-width:380px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:15px;font-weight:500">
+      <span>Set Password</span>
+      <button onclick="closeSetPw()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text2)">✕</button>
+    </div>
+    <div id="cpw-info" style="font-size:13px;color:var(--text2);background:var(--bg3);padding:10px 14px;border-radius:var(--radius);margin-bottom:14px"></div>
+    <div class="form-group">
+      <label>New Password (min 4 chars)</label>
+      <input id="cpw-input" type="password" placeholder="Enter new password"/>
+    </div>
+    <button class="btn-primary full" style="margin-top:10px" onclick="confirmSetPw()">Update Password</button>
+    <div id="cpw-err" style="color:#E24B4A;font-size:12px;margin-top:8px;display:none"></div>
+  </div>
+</div>
+
+<script>
+let _cpwUserId = null;
+function openSetPw(userId, username) {
+  _cpwUserId = userId;
+  document.getElementById('cpw-info').textContent = 'Setting password for: ' + username;
+  document.getElementById('cpw-input').value = '';
+  document.getElementById('cpw-err').style.display = 'none';
+  document.getElementById('credits-pw-modal').style.display = 'flex';
+}
+function closeSetPw() {
+  document.getElementById('credits-pw-modal').style.display = 'none';
+  _cpwUserId = null;
+}
+async function confirmSetPw() {
+  const errEl = document.getElementById('cpw-err');
+  errEl.style.display = 'none';
+  const newPw = document.getElementById('cpw-input').value;
+  if (!newPw || newPw.length < 4) {
+    errEl.textContent = 'Minimum 4 characters';
+    errEl.style.display = 'block';
+    return;
+  }
+  try {
+    const res = await fetch('/api/auth/set-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + Auth.getToken() },
+      body: JSON.stringify({ user_id: _cpwUserId, new_password: newPw }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    showToast(data.message || 'Password updated ✅');
+    closeSetPw();
+  } catch(e) {
+    errEl.textContent = e.message;
+    errEl.style.display = 'block';
+  }
+}
+document.getElementById('credits-pw-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeSetPw();
+});
+</script>
+
+</body>
+</html>

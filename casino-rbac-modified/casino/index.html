@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BetPro — Sports Betting & Casino</title>
+  <link rel="stylesheet" href="css/main.css"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     TOP NAVBAR
+══════════════════════════════════════════════════════════ -->
+<nav class="navbar">
+  <div class="nav-logo" onclick="showPage('home',document.querySelectorAll('.nl')[0])">
+    <div class="nav-logo-dot"></div>BetPro
+  </div>
+
+  <div class="nav-links">
+    <a class="nl active" onclick="showPage('home',this)">Home</a>
+    <a class="nl" onclick="showPage('sports',this)">
+      <span class="nl-live-dot"></span>In-Play
+      <span class="nl-count" id="inplay-count">12</span>
+    </a>
+    <a class="nl" onclick="showPage('sports',this)">Sports</a>
+    <a class="nl" onclick="showPage('casino',this)">Casino</a>
+    <a class="nl" onclick="showPage('live',this)">Live Casino</a>
+    <a class="nl" onclick="showPage('promo',this)">Promotions</a>
+  </div>
+
+  <div class="nav-right" id="nav-right">
+    <button class="btn-outline" onclick="openModal('login')">Log In</button>
+    <button class="btn-primary" onclick="openModal('register')">Join Now</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════
+     SPORT CATEGORY STRIP
+══════════════════════════════════════════════════════════ -->
+<div class="subnav" id="subnav">
+  <div class="sport-pill active" onclick="filterSport('Football',this)">
+    <span class="sport-pill-icon">⚽</span>Football
+  </div>
+  <div class="sport-pill" onclick="filterSport('Tennis',this)">
+    <span class="sport-pill-icon">🎾</span>Tennis
+  </div>
+  <div class="sport-pill" onclick="filterSport('Basketball',this)">
+    <span class="sport-pill-icon">🏀</span>Basketball
+  </div>
+  <div class="sport-pill" onclick="filterSport('Baseball',this)">
+    <span class="sport-pill-icon">⚾</span>Baseball
+  </div>
+  <div class="sport-pill" onclick="filterSport('Hockey',this)">
+    <span class="sport-pill-icon">🏒</span>Hockey
+  </div>
+  <div class="sport-pill" onclick="filterSport('Volleyball',this)">
+    <span class="sport-pill-icon">🏐</span>Volleyball
+  </div>
+  <div class="sport-pill" onclick="filterSport('Esports',this)">
+    <span class="sport-pill-icon">🎮</span>Esports
+  </div>
+  <div class="sport-pill" onclick="filterSport('Horse Racing',this)">
+    <span class="sport-pill-icon">🏇</span>Racing
+  </div>
+  <div class="sport-pill" onclick="filterSport('Boxing',this)">
+    <span class="sport-pill-icon">🥊</span>Boxing
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     LAYOUT: SIDEBAR + MAIN + BETSLIP
+══════════════════════════════════════════════════════════ -->
+<div class="layout">
+
+  <!-- ── SIDEBAR ───────────────────────────────────────── -->
+  <aside class="sidebar">
+
+    <!-- A-Z Sports -->
+    <div class="sidebar-section">
+      <div class="sidebar-header">
+        <span>Sports A–Z</span>
+        <span>▾</span>
+      </div>
+      <div class="sidebar-item active" onclick="showPage('sports',null)">
+        <div class="sidebar-item-left">
+          <span class="sidebar-item-icon">⚽</span>
+          <span class="sidebar-item-name">Football</span>
+        </div>
+        <span class="sidebar-item-count">148</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('sports',null)">
+        <div class="sidebar-item-left">
+          <span class="sidebar-item-icon">🎾</span>
+          <span class="sidebar-item-name">Tennis</span>
+        </div>
+        <span class="sidebar-item-count">84</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('sports',null)">
+        <div class="sidebar-item-left">
+          <span class="sidebar-item-icon">🏀</span>
+          <span class="sidebar-item-name">Basketball</span>
+        </div>
+        <span class="sidebar-item-count">36</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('sports',null)">
+        <div class="sidebar-item-left">
+          <span class="sidebar-item-icon">🏈</span>
+          <span class="sidebar-item-name">American Football</span>
+        </div>
+        <span class="sidebar-item-count">12</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('sports',null)">
+        <div class="sidebar-item-left">
+          <span class="sidebar-item-icon">🎮</span>
+          <span class="sidebar-item-name">Esports</span>
+        </div>
+        <span class="sidebar-item-count">24</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('sports',null)">
+        <div class="sidebar-item-left">
+          <span class="sidebar-item-icon">🏒</span>
+          <span class="sidebar-item-name">Ice Hockey</span>
+        </div>
+        <span class="sidebar-item-count">18</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('sports',null)">
+        <div class="sidebar-item-left">
+          <span class="sidebar-item-icon">🏇</span>
+          <span class="sidebar-item-name">Horse Racing</span>
+        </div>
+        <span class="sidebar-item-count">42</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('sports',null)">
+        <div class="sidebar-item-left">
+          <span class="sidebar-item-icon">🥊</span>
+          <span class="sidebar-item-name">Boxing</span>
+        </div>
+        <span class="sidebar-item-count">6</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('sports',null)">
+        <div class="sidebar-item-left">
+          <span class="sidebar-item-icon">🏐</span>
+          <span class="sidebar-item-name">Volleyball</span>
+        </div>
+        <span class="sidebar-item-count">22</span>
+      </div>
+    </div>
+
+    <!-- Live Now -->
+    <div class="sidebar-section">
+      <div class="sidebar-header">
+        <span>🔴 Live Now</span>
+        <span style="color:#ff4444;font-size:11px;font-weight:700">12</span>
+      </div>
+      <div class="sidebar-live-item" onclick="showPage('sports',null)">
+        <div class="sli-teams">Real Madrid vs PSG</div>
+        <div class="sli-meta">
+          <span class="sli-live">LIVE</span>
+          <span class="sli-score">1 – 0</span>
+          <span class="sli-min">67'</span>
+        </div>
+      </div>
+      <div class="sidebar-live-item" onclick="showPage('sports',null)">
+        <div class="sli-teams">Man City vs Arsenal</div>
+        <div class="sli-meta">
+          <span class="sli-live">LIVE</span>
+          <span class="sli-score">2 – 1</span>
+          <span class="sli-min">45'</span>
+        </div>
+      </div>
+      <div class="sidebar-live-item" onclick="showPage('sports',null)">
+        <div class="sli-teams">Lakers vs Celtics</div>
+        <div class="sli-meta">
+          <span class="sli-live">LIVE</span>
+          <span class="sli-score">84 – 78</span>
+          <span class="sli-min">Q3</span>
+        </div>
+      </div>
+      <div class="sidebar-live-item" onclick="showPage('sports',null)">
+        <div class="sli-teams">Djokovic vs Alcaraz</div>
+        <div class="sli-meta">
+          <span class="sli-live">LIVE</span>
+          <span class="sli-score">6-4, 3-2</span>
+          <span class="sli-min">Set 2</span>
+        </div>
+      </div>
+      <div class="sidebar-live-item" onclick="showPage('sports',null)">
+        <div class="sli-teams">Bayern vs Dortmund</div>
+        <div class="sli-meta">
+          <span class="sli-live">LIVE</span>
+          <span class="sli-score">0 – 0</span>
+          <span class="sli-min">12'</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popular -->
+    <div class="sidebar-section">
+      <div class="sidebar-header"><span>Popular Leagues</span><span>▾</span></div>
+      <div class="sidebar-item" onclick="showPage('sports',null)">
+        <div class="sidebar-item-left">
+          <span class="sidebar-item-icon">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span class="sidebar-item-name">Premier League</span>
+        </div>
+        <span class="sidebar-item-count">10</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('sports',null)">
+        <div class="sidebar-item-left">
+          <span class="sidebar-item-icon">🇪🇸</span>
+          <span class="sidebar-item-name">La Liga</span>
+        </div>
+        <span class="sidebar-item-count">8</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('sports',null)">
+        <div class="sidebar-item-left">
+          <span class="sidebar-item-icon">🏆</span>
+          <span class="sidebar-item-name">Champions League</span>
+        </div>
+        <span class="sidebar-item-count">4</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('sports',null)">
+        <div class="sidebar-item-left">
+          <span class="sidebar-item-icon">🇩🇪</span>
+          <span class="sidebar-item-name">Bundesliga</span>
+        </div>
+        <span class="sidebar-item-count">9</span>
+      </div>
+      <div class="sidebar-item" onclick="showPage('sports',null)">
+        <div class="sidebar-item-left">
+          <span class="sidebar-item-icon">🇮🇹</span>
+          <span class="sidebar-item-name">Serie A</span>
+        </div>
+        <span class="sidebar-item-count">10</span>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ── MAIN CONTENT ───────────────────────────────────── -->
+  <main class="main">
+
+    <!-- ══ HOME PAGE ══════════════════════════════════════ -->
+    <div class="page active" id="page-home">
+
+      <!-- ── 1. HERO CAROUSEL (unchanged) ─────────────────────── -->
+      <div class="hp-carousel" id="hp-carousel">
+        <div class="hp-carousel-track" id="hp-carousel-track">
+
+          <div class="hp-slide hp-slide--green">
+            <div class="hp-slide-bg" style="background:linear-gradient(135deg,#0e3a1c 0%,#1a6634 55%,#2d5a3d 100%)">
+              <div class="hp-slide-shape hp-slide-shape--1"></div>
+              <div class="hp-slide-shape hp-slide-shape--2"></div>
+            </div>
+            <div class="hp-slide-content">
+              <div class="hp-slide-label">⚽ UEFA Champions League</div>
+              <div class="hp-slide-title">Real Madrid<br>vs PSG</div>
+              <div class="hp-slide-sub">Today · 21:00 · Quarter Final</div>
+              <div class="hp-slide-actions">
+                <button class="hp-slide-btn hp-slide-btn--primary" onclick="showPage('sports',document.querySelectorAll('.nl')[2])">Bet Now</button>
+                <div class="hp-slide-odds">
+                  <span class="hp-odd-item" onclick="showPage('sports',document.querySelectorAll('.nl')[2])"><span class="hp-odd-lbl">1</span><span class="hp-odd-val">1.85</span></span>
+                  <span class="hp-odd-item" onclick="showPage('sports',document.querySelectorAll('.nl')[2])"><span class="hp-odd-lbl">X</span><span class="hp-odd-val">3.40</span></span>
+                  <span class="hp-odd-item" onclick="showPage('sports',document.querySelectorAll('.nl')[2])"><span class="hp-odd-lbl">2</span><span class="hp-odd-val">4.20</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="hp-slide-score-box"><div class="hp-score-team">Real Madrid</div><div class="hp-score-vs">VS</div><div class="hp-score-team">PSG</div></div>
+          </div>
+
+          <div class="hp-slide hp-slide--gold">
+            <div class="hp-slide-bg" style="background:linear-gradient(135deg,#7a4a00 0%,#b87300 55%,#f4a900 100%)">
+              <div class="hp-slide-shape hp-slide-shape--1"></div>
+              <div class="hp-slide-shape hp-slide-shape--2"></div>
+            </div>
+            <div class="hp-slide-content">
+              <div class="hp-slide-label">🎁 Welcome Offer</div>
+              <div class="hp-slide-title">100% First<br>Deposit Bonus</div>
+              <div class="hp-slide-sub">Up to $500 · New players only · 30x wagering</div>
+              <div class="hp-slide-actions">
+                <button class="hp-slide-btn hp-slide-btn--white" onclick="openModal('register')">Claim Bonus</button>
+                <button class="hp-slide-btn hp-slide-btn--outline" onclick="showPage('promo',document.querySelectorAll('.nl')[5])">View Terms</button>
+              </div>
+            </div>
+            <div class="hp-slide-score-box hp-slide-score-box--bonus"><div class="hp-bonus-amount">$500</div><div class="hp-bonus-label">Max Bonus</div></div>
+          </div>
+
+          <div class="hp-slide hp-slide--dark">
+            <div class="hp-slide-bg" style="background:linear-gradient(135deg,#111d14 0%,#1c2b20 55%,#263229 100%)">
+              <div class="hp-slide-shape hp-slide-shape--1"></div>
+              <div class="hp-slide-shape hp-slide-shape--2"></div>
+            </div>
+            <div class="hp-slide-content">
+              <div class="hp-slide-label">🎲 Live Casino</div>
+              <div class="hp-slide-title">Lightning<br>Roulette</div>
+              <div class="hp-slide-sub">Evolution Gaming · 342 players live now</div>
+              <div class="hp-slide-actions">
+                <button class="hp-slide-btn hp-slide-btn--primary" onclick="showPage('live',document.querySelectorAll('.nl')[4])">Play Live</button>
+              </div>
+            </div>
+            <div class="hp-slide-score-box"><div class="hp-score-team" style="font-size:48px;margin-bottom:4px">🎡</div><div class="hp-score-team" style="font-size:13px;opacity:.7">Live Now</div></div>
+          </div>
+
+          <div class="hp-slide hp-slide--blue">
+            <div class="hp-slide-bg" style="background:linear-gradient(135deg,#0a1f3c 0%,#1a3a6e 55%,#1e4f9e 100%)">
+              <div class="hp-slide-shape hp-slide-shape--1"></div>
+              <div class="hp-slide-shape hp-slide-shape--2"></div>
+            </div>
+            <div class="hp-slide-content">
+              <div class="hp-slide-label">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</div>
+              <div class="hp-slide-title">Arsenal<br>vs Liverpool</div>
+              <div class="hp-slide-sub">Today · 19:45 · Emirates Stadium</div>
+              <div class="hp-slide-actions">
+                <button class="hp-slide-btn hp-slide-btn--primary" onclick="showPage('sports',document.querySelectorAll('.nl')[2])">Bet Now</button>
+                <div class="hp-slide-odds">
+                  <span class="hp-odd-item" onclick="showPage('sports',document.querySelectorAll('.nl')[2])"><span class="hp-odd-lbl">1</span><span class="hp-odd-val">2.40</span></span>
+                  <span class="hp-odd-item" onclick="showPage('sports',document.querySelectorAll('.nl')[2])"><span class="hp-odd-lbl">X</span><span class="hp-odd-val">3.30</span></span>
+                  <span class="hp-odd-item" onclick="showPage('sports',document.querySelectorAll('.nl')[2])"><span class="hp-odd-lbl">2</span><span class="hp-odd-val">2.90</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="hp-slide-score-box"><div class="hp-score-team">Arsenal</div><div class="hp-score-vs">VS</div><div class="hp-score-team">Liverpool</div></div>
+          </div>
+
+        </div><!-- /.hp-carousel-track -->
+        <button class="hp-carousel-arrow hp-carousel-arrow--prev" id="hp-prev" onclick="hpCarouselPrev()" aria-label="Previous">&#8249;</button>
+        <button class="hp-carousel-arrow hp-carousel-arrow--next" id="hp-next" onclick="hpCarouselNext()" aria-label="Next">&#8250;</button>
+        <div class="hp-carousel-dots" id="hp-dots">
+          <span class="hp-dot active" onclick="hpGoTo(0)"></span>
+          <span class="hp-dot" onclick="hpGoTo(1)"></span>
+          <span class="hp-dot" onclick="hpGoTo(2)"></span>
+          <span class="hp-dot" onclick="hpGoTo(3)"></span>
+        </div>
+      </div><!-- /.hp-carousel -->
+
+
+      <!-- ── 2. IMAGE CATEGORY CARDS ───────────────────────────── -->
+      <div class="hpc-grid">
+
+        <!-- Sport -->
+        <a class="hpc-card" onclick="showPage('sports',document.querySelectorAll('.nl')[2])">
+          <div class="hpc-img" style="background-image:url('img/cat-sport.png')"></div>
+          <div class="hpc-overlay"></div>
+          <div class="hpc-body">
+            <span class="hpc-badge hpc-badge--green">LIVE</span>
+            <div class="hpc-title">Sport</div>
+            <div class="hpc-sub">500+ events</div>
+          </div>
+          <div class="hpc-shine"></div>
+        </a>
+
+        <!-- Games -->
+        <a class="hpc-card" onclick="showPage('casino',document.querySelectorAll('.nl')[3])">
+          <div class="hpc-img" style="background-image:url('img/cat-casino.png')"></div>
+          <div class="hpc-overlay"></div>
+          <div class="hpc-body">
+            <span class="hpc-badge hpc-badge--gold">HOT</span>
+            <div class="hpc-title">Games</div>
+            <div class="hpc-sub">500+ slots</div>
+          </div>
+          <div class="hpc-shine"></div>
+        </a>
+
+        <!-- Live Casino -->
+        <a class="hpc-card" onclick="showPage('live',document.querySelectorAll('.nl')[4])">
+          <div class="hpc-img" style="background-image:url('img/cat-casino.png');filter:hue-rotate(220deg) saturate(1.3) brightness(.95)"></div>
+          <div class="hpc-overlay hpc-overlay--purple"></div>
+          <div class="hpc-body">
+            <span class="hpc-badge hpc-badge--red">LIVE</span>
+            <div class="hpc-title">Live Casino</div>
+            <div class="hpc-sub">Real dealers</div>
+          </div>
+          <div class="hpc-shine"></div>
+        </a>
+
+        <!-- Crash -->
+        <a class="hpc-card" onclick="showPage('casino',document.querySelectorAll('.nl')[3])">
+          <div class="hpc-img" style="background-image:url('img/cat-crash.png')"></div>
+          <div class="hpc-overlay hpc-overlay--orange"></div>
+          <div class="hpc-body">
+            <span class="hpc-badge hpc-badge--orange">NEW</span>
+            <div class="hpc-title">Crash</div>
+            <div class="hpc-sub">Multiply wins</div>
+          </div>
+          <div class="hpc-shine"></div>
+        </a>
+
+      </div><!-- /.hpc-grid -->
+
+
+      <!-- ── 3. POPULAR GAMES (API-driven, unchanged) ──────────── -->
+      <div class="section-header">
+        <span class="sh-title">🎰 Popular Games</span>
+        <a class="sh-link" onclick="showPage('casino',document.querySelectorAll('.nl')[3])">All games →</a>
+      </div>
+      <div class="games-grid" id="home-slots"></div>
+
+      <!-- Live tables preview -->
+      <div class="section-header">
+        <span class="sh-title">🎲 Live Tables</span>
+        <a class="sh-link" onclick="showPage('live',document.querySelectorAll('.nl')[4])">All tables →</a>
+      </div>
+      <div class="live-grid" id="home-live"></div>
+
+      <!-- Hidden legacy target (keeps buildHome() from throwing) -->
+      <div id="home-sports" style="display:none"></div>
+      <!-- Hidden legacy match panels (kept for JS compat) -->
+      <div id="panel-ucl" style="display:none"></div>
+      <div id="panel-pl"  style="display:none"></div>
+
+    </div><!-- /#page-home -->
+
+    <!-- ══ SPORTS PAGE ════════════════════════════════════ -->
+    <div class="page" id="page-sports">
+      <div class="sports-wrap">
+        <div class="sports-tabs" id="sports-tabs-full"></div>
+        <div id="sports-matches-full"></div>
+      </div>
+    </div>
+
+    <!-- ══ CASINO PAGE ════════════════════════════════════ -->
+    <div class="page" id="page-casino">
+      <!-- Provider filter + search -->
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        <select id="casino-provider-select"
+                style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:7px 12px;font-size:12px;cursor:pointer;min-width:160px">
+          <option value="">All Providers</option>
+        </select>
+        <input id="casino-search" type="search" placeholder="Search games…"
+               oninput="onSearchInput(this.value)"
+               style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:7px 12px;font-size:12px;flex:1;max-width:260px;outline:none"/>
+      </div>
+      <!-- Type filter chips -->
+      <div class="cat-chips" id="casino-cats"></div>
+      <!-- Games -->
+      <div class="games-grid" id="all-slots"></div>
+      <!-- Pagination -->
+      <div id="casino-pagination" style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px;flex-wrap:wrap"></div>
+    </div>
+
+    <!-- ══ LIVE CASINO PAGE ═══════════════════════════════ -->
+    <div class="page" id="page-live">
+      <div class="section-header"><span class="sh-title">Live Casino</span></div>
+      <div class="cat-chips" id="live-cats"></div>
+      <div class="live-grid" id="all-live"></div>
+    </div>
+
+    <!-- ══ PROMOS PAGE ════════════════════════════════════ -->
+    <div class="page" id="page-promo">
+      <div class="section-header"><span class="sh-title">Promotions &amp; Bonuses</span></div>
+      <div class="promo-grid" id="promo-list"></div>
+    </div>
+
+  </main><!-- /.main -->
+
+  <!-- ── BETSLIP COLUMN ─────────────────────────────────── -->
+  <aside class="betslip-col">
+    <div class="betslip" id="betslip-widget">
+      <div class="betslip-head">
+        Bet Slip
+        <span class="betslip-count" id="betslip-count">0</span>
+      </div>
+      <div id="betslip-body">
+        <div class="betslip-empty">
+          <span class="betslip-empty-icon">📋</span>
+          Select odds to add selections to your bet slip.
+        </div>
+      </div>
+      <div class="betslip-footer" id="betslip-footer" style="display:none">
+        <div class="betslip-total">
+          <span>Total Odds</span>
+          <span id="bs-total-odds">—</span>
+        </div>
+        <div class="betslip-win">
+          <span>Potential Win</span>
+          <span class="betslip-win-val" id="bs-potential-win">$0.00</span>
+        </div>
+        <button class="betslip-btn" id="bs-place-btn" onclick="placeBetSlip()">Place Bet</button>
+      </div>
+    </div>
+  </aside>
+
+</div><!-- /.layout -->
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div>BetPro © 2025 — Licensed &amp; Regulated
+    <a onclick="void(0)">Terms</a>
+    <a onclick="void(0)">Privacy</a>
+    <a onclick="void(0)">Responsible Gambling</a>
+    <a onclick="void(0)">Help</a>
+  </div>
+  <div style="margin-top:8px;opacity:.5">Gambling can be addictive. Please play responsibly. 18+</div>
+</footer>
+
+<!-- ══ MODAL: LOGIN ════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-login">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Log In to BetPro</span>
+      <button class="modal-close" onclick="closeModal('login')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="login-form">
+        <div class="form-group">
+          <label>Username</label>
+          <input id="login-username" type="text" placeholder="your username" required autocomplete="username"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input id="login-pass" type="password" placeholder="••••••••" required/>
+        </div>
+        <button class="btn-green full" id="login-btn" type="submit" style="margin-top:4px">Log In</button>
+      </form>
+    </div>
+    <p class="modal-foot">No account? <a onclick="closeModal('login');openModal('register')">Join BetPro free →</a></p>
+  </div>
+</div>
+
+<!-- ══ MODAL: REGISTER ════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-register">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Create Your Account</span>
+      <button class="modal-close" onclick="closeModal('register')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="register-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Username</label>
+            <input id="reg-username" placeholder="player99" required/>
+          </div>
+          <div class="form-group">
+            <!-- email removed -->
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password (min 8 characters)</label>
+          <input id="reg-pass" type="password" placeholder="••••••••" required/>
+        </div>
+        <button class="btn-green full" id="register-btn" type="submit" style="margin-top:4px">Create Account</button>
+      </form>
+    </div>
+    <p class="modal-foot">Already have an account? <a onclick="closeModal('register');openModal('login')">Log in</a></p>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js" onerror="void(0)"></script>
+<script src="js/data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/casino-frontend.js"></script>
+<script src="js/sportsbook.js"></script>
+</body>
+</html>

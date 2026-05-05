@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Play — 777Casino</title>
+  <link rel="stylesheet" href="css/main.css"/>
+  <style>
+    .game-wrap { display: flex; flex-direction: column; height: 100vh; background: #0a0a14; }
+    .game-topbar { height: 48px; background: #16162a; border-bottom: 1px solid #2a2a4a; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; flex-shrink: 0; }
+    .game-name { font-size: 14px; font-weight: 500; color: #fff; }
+    .game-provider { font-size: 11px; color: #888; margin-left: 8px; }
+    .game-balance { font-size: 14px; font-weight: 600; color: #a78bfa; background: #1e1e35; padding: 4px 12px; border-radius: 8px; }
+    .game-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-game { padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; border: 1px solid #2a2a4a; background: transparent; color: #aaa; transition: all .15s; }
+    .btn-game:hover { background: #2a2a4a; color: #fff; }
+    .btn-game.primary { background: #534AB7; border-color: #534AB7; color: #fff; }
+    .game-frame { flex: 1; border: none; width: 100%; background: #0a0a14; }
+    .game-loading { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; gap: 16px; }
+    .spinner { width: 40px; height: 40px; border: 3px solid #2a2a4a; border-top-color: #534AB7; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .game-sidebar { width: 280px; background: #16162a; border-left: 1px solid #2a2a4a; display: flex; flex-direction: column; overflow-y: auto; }
+    .sidebar-section { padding: 12px 14px; border-bottom: 1px solid #2a2a4a; }
+    .ss-title { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+    .bet-btn { padding: 6px 0; border-radius: 6px; border: 1px solid #2a2a4a; background: #1e1e35; color: #fff; font-size: 12px; cursor: pointer; text-align: center; transition: all .15s; }
+    .bet-btn:hover { background: #534AB7; border-color: #534AB7; }
+    .chat-msg { font-size: 12px; color: #aaa; margin-bottom: 6px; line-height: 1.4; }
+    .chat-user { color: #a78bfa; font-weight: 500; margin-right: 4px; }
+    .chat-input { display: flex; gap: 6px; padding: 10px 14px; border-top: 1px solid #2a2a4a; }
+    .chat-input input { flex: 1; background: #1e1e35; border: 1px solid #2a2a4a; color: #fff; border-radius: 6px; padding: 6px 10px; font-size: 12px; outline: none; }
+    .chat-input input::placeholder { color: #555; }
+    .full-layout { display: flex; flex: 1; min-height: 0; }
+    .win-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: linear-gradient(135deg,#1a1a3e,#0a0a1a); border: 2px solid #534AB7; border-radius: 16px; padding: 32px 40px; text-align: center; z-index: 1000; display: none; }
+    .win-popup.show { display: block; animation: popIn .3s ease; }
+    @keyframes popIn { from { transform: translate(-50%,-50%) scale(0.7); opacity:0; } to { transform: translate(-50%,-50%) scale(1); opacity:1; } }
+    .win-amount { font-size: 48px; font-weight: 700; color: #a78bfa; margin: 8px 0; }
+    .win-game   { font-size: 14px; color: #888; }
+    .win-multi  { font-size: 20px; color: #1D9E75; font-weight: 600; margin-top: 4px; }
+  </style>
+</head>
+<body style="margin:0;padding:0;overflow:hidden">
+
+<div class="game-wrap">
+  <!-- Top bar -->
+  <div class="game-topbar">
+    <div style="display:flex;align-items:center;gap:4px">
+      <a href="index.html" class="btn-game" style="font-size:16px;padding:4px 8px">←</a>
+      <span class="game-name" id="game-name">Loading...</span>
+      <span class="game-provider" id="game-provider"></span>
+    </div>
+    <div class="game-actions">
+      <div class="game-balance" id="game-balance">$0.00</div>
+      <button class="btn-game primary" onclick="openDepositModal()">+ Deposit</button>
+      <button class="btn-game" onclick="toggleSidebar()">Chat</button>
+      <button class="btn-game" id="fs-btn" onclick="toggleFullscreen()">⛶ Full</button>
+    </div>
+  </div>
+
+  <div class="full-layout">
+    <!-- Game frame -->
+    <div style="flex:1;position:relative" id="game-container">
+      <div class="game-loading" id="game-loading">
+        <div class="spinner"></div>
+        <div style="font-size:14px;color:#888" id="loading-text">Launching game...</div>
+      </div>
+      <iframe id="game-frame" class="game-frame" style="display:none" allowfullscreen allow="autoplay; fullscreen"></iframe>
+    </div>
+
+    <!-- Sidebar (chat + quick bets) -->
+    <div class="game-sidebar" id="game-sidebar" style="display:none">
+      <div class="sidebar-section">
+        <div class="ss-title">Quick Bets</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div class="bet-btn">$1</div><div class="bet-btn">$5</div>
+          <div class="bet-btn">$10</div><div class="bet-btn">$25</div>
+          <div class="bet-btn">$50</div><div class="bet-btn">$100</div>
+        </div>
+      </div>
+      <div class="sidebar-section" style="flex:1;overflow-y:auto">
+        <div class="ss-title">Live Chat</div>
+        <div id="chat-messages"></div>
+      </div>
+      <div class="chat-input">
+        <input id="chat-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendChat()"/>
+        <button class="btn-game primary" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Win popup -->
+<div class="win-popup" id="win-popup">
+  <div style="font-size:14px;color:#888">You Won!</div>
+  <div class="win-amount" id="win-amount">$0</div>
+  <div class="win-game" id="win-game-label"></div>
+  <div class="win-multi" id="win-multi"></div>
+  <button class="btn-game primary" style="margin-top:16px;width:100%" onclick="closeWinPopup()">Collect & Continue</button>
+</div>
+
+<!-- Deposit modal -->
+<div class="modal-overlay" id="modal-deposit">
+  <div class="modal" style="background:#16162a;border-color:#2a2a4a">
+    <div class="modal-header"><span style="color:#fff">Quick Deposit</span><button class="modal-close" onclick="closeModal('deposit')" style="color:#888">✕</button></div>
+    <div class="form-group"><label style="color:#888">Amount ($)</label><input id="dep-amount" type="number" min="10" placeholder="100"/></div>
+    <div class="form-group"><label style="color:#888">Method</label>
+      <select id="dep-method"><option value="card">Card</option><option value="bank">Bank</option><option value="crypto">Crypto</option></select>
+    </div>
+    <div style="display:flex;gap:8px;margin:8px 0">
+      <button class="btn-game" style="flex:1" onclick="document.getElementById('dep-amount').value=50">$50</button>
+      <button class="btn-game" style="flex:1" onclick="document.getElementById('dep-amount').value=100">$100</button>
+      <button class="btn-game" style="flex:1" onclick="document.getElementById('dep-amount').value=250">$250</button>
+    </div>
+    <button class="btn-game primary" style="width:100%;margin-top:8px" onclick="quickDeposit()">Deposit Now</button>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+const params   = new URLSearchParams(window.location.search);
+const gameId   = params.get('game')     || 'vs20fruitsw';
+const provider = params.get('provider') || 'Pragmatic Play';
+const gameName = params.get('name')     || 'Casino Game';
+
+document.getElementById('game-name').textContent     = decodeURIComponent(gameName);
+document.getElementById('game-provider').textContent = provider;
+
+// Init
+window.addEventListener('DOMContentLoaded', async () => {
+  updateBalance();
+  await launchGame();
+  initSocket();
+  seedChat();
+});
+
+function updateBalance() {
+  const user = Auth.getUser();
+  if (user) document.getElementById('game-balance').textContent = '$' + (user.balance || 0).toLocaleString('en',{minimumFractionDigits:2});
+}
+
+// ── Launch game ─────────────────────────────────────────────
+async function launchGame() {
+  const loadingText = document.getElementById('loading-text');
+  try {
+    loadingText.textContent = `Connecting to ${provider}...`;
+    let gameUrl;
+    try {
+      const data = await apiFetch('/launch', {
+        method: 'POST',
+        body: JSON.stringify({ gameId, provider, lang: 'en' }),
+      });
+      gameUrl = data.gameUrl;
+    } catch {
+      // Demo fallback URL
+      gameUrl = `https://demogamesfree.pragmaticplay.net/gs2c/openGame.do?gameSymbol=${gameId}&lang=en&curr=USD&siteId=demosite&jurisdiction=99`;
+    }
+    loadingText.textContent = 'Loading game...';
+    setTimeout(() => {
+      document.getElementById('game-loading').style.display = 'none';
+      const frame = document.getElementById('game-frame');
+      frame.src = gameUrl;
+      frame.style.display = 'block';
+    }, 1200);
+  } catch (err) {
+    loadingText.textContent = 'Failed to load game. ' + err.message;
+  }
+}
+
+// ── Fullscreen ───────────────────────────────────────────────
+function toggleFullscreen() {
+  const el = document.getElementById('game-container');
+  if (!document.fullscreenElement) {
+    el.requestFullscreen().catch(() => {});
+    document.getElementById('fs-btn').textContent = '✕ Exit';
+  } else {
+    document.exitFullscreen();
+    document.getElementById('fs-btn').textContent = '⛶ Full';
+  }
+}
+
+// ── Sidebar ───────────────────────────────────────────────────
+let sidebarOpen = false;
+function toggleSidebar() {
+  sidebarOpen = !sidebarOpen;
+  document.getElementById('game-sidebar').style.display = sidebarOpen ? 'flex' : 'none';
+}
+
+// ── Chat ──────────────────────────────────────────────────────
+const chatMsgs = [
+  { user: 'ka***im', msg: 'nice game!' },
+  { user: 'sa***ra', msg: 'just got x240 🔥' },
+  { user: 'ah***ed', msg: 'gl everyone' },
+];
+function seedChat() {
+  chatMsgs.forEach(m => appendChat(m.user, m.msg));
+}
+function appendChat(user, msg) {
+  const div = document.getElementById('chat-messages');
+  div.innerHTML += `<div class="chat-msg"><span class="chat-user">${user}:</span>${msg}</div>`;
+  div.scrollTop = div.scrollHeight;
+}
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg   = input.value.trim();
+  if (!msg) return;
+  const user  = Auth.getUser();
+  appendChat(user ? user.username : 'guest', msg);
+  input.value = '';
+}
+
+// ── Quick deposit ─────────────────────────────────────────────
+async function quickDeposit() {
+  try {
+    const { new_balance, message } = await API.deposit(
+      document.getElementById('dep-amount').value,
+      document.getElementById('dep-method').value
+    );
+    const user = Auth.getUser(); user.balance = new_balance; Auth.setUser(user);
+    document.getElementById('game-balance').textContent = '$' + new_balance.toLocaleString('en',{minimumFractionDigits:2});
+    closeModal('deposit');
+    showToast(message);
+  } catch(err) { showToast(err.message, 'error'); }
+}
+
+function openDepositModal() { document.getElementById('modal-deposit').classList.add('open'); }
+function closeModal(id)     { document.getElementById('modal-'+id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+
+// ── Win popup (triggered by WS) ───────────────────────────────
+function showWin(amount, multiplier) {
+  document.getElementById('win-amount').textContent    = '$' + amount.toLocaleString();
+  document.getElementById('win-game-label').textContent = gameName;
+  document.getElementById('win-multi').textContent     = multiplier;
+  document.getElementById('win-popup').classList.add('show');
+}
+function closeWinPopup() { document.getElementById('win-popup').classList.remove('show'); }
+
+// ── WebSocket ─────────────────────────────────────────────────
+function initSocket() {
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/socket.io-client@4.7.2/dist/socket.io.min.js';
+  script.onload = () => {
+    const token  = Auth.getToken();
+    const socket = window.io('http://localhost:5000', { auth: { token }, transports: ['websocket','polling'] });
+
+    socket.on('connect', () => { socket.emit('game:join', { gameId }); });
+    socket.on('balance:update', ({ balance }) => {
+      const user = Auth.getUser(); if(user) { user.balance = balance; Auth.setUser(user); }
+      document.getElementById('game-balance').textContent = '$' + balance.toLocaleString('en',{minimumFractionDigits:2});
+    });
+    socket.on('wins:new', (win) => {
+      appendChat('🎉 System', `${win.player} won $${win.amount.toLocaleString()} on ${win.game}!`);
+    });
+    socket.on('chat:message', (msg) => {
+      if (msg.user !== (Auth.getUser()?.username || 'guest')) appendChat(msg.user, msg.message);
+    });
+  };
+  document.head.appendChild(script);
+}
+</script>
+</body>
+</html>

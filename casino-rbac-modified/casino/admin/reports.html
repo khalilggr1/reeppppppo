@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reports — 777Casino Admin</title>
+  <link rel="stylesheet" href="../css/admin.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    body { background: var(--bg); }
+    .reports-wrap { padding: 24px; max-width: 1400px; margin: 0 auto; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .page-title { font-size: 20px; font-weight: 500; }
+    .date-filters { display: flex; gap: 8px; align-items: center; }
+    .date-filters select, .date-filters input { font-size: 12px; padding: 6px 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+    .kpi-label { font-size: 11px; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .05em; }
+    .kpi-val   { font-size: 24px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .kpi-change { font-size: 12px; }
+    .kpi-change.up   { color: var(--green); }
+    .kpi-change.down { color: var(--danger); }
+    .charts-row { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(0,1fr); gap: 16px; margin-bottom: 16px; }
+    .charts-row2 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-bottom: 16px; }
+    .chart-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 18px; }
+    .chart-title { font-size: 13px; font-weight: 500; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .chart-subtitle { font-size: 11px; color: var(--text2); font-weight: 400; }
+    canvas { max-width: 100%; }
+    .provider-table { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 16px; }
+    .export-btn { background: var(--purple); color: #fff; border: none; padding: 7px 14px; border-radius: var(--radius); font-size: 12px; cursor: pointer; font-weight: 500; }
+    .export-btn:hover { opacity: .85; }
+    .trend-badge { font-size: 10px; padding: 2px 6px; border-radius: 99px; }
+    .trend-up   { background: rgba(29,158,117,.12); color: #1D9E75; }
+    .trend-down { background: rgba(226,75,74,.12);  color: #E24B4A; }
+    .tab-bar { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 0.5px solid var(--border); }
+    .rtab { padding: 8px 16px; font-size: 13px; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; }
+    .rtab.on { color: var(--purple); border-bottom-color: var(--purple); font-weight: 500; }
+    .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .summary-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; }
+    .summary-item:last-child { border-bottom: none; }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-row, .charts-row2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="reports-wrap">
+  <div class="page-header">
+    <div class="page-title">Advanced Reports</div>
+    <div class="date-filters">
+      <select id="period-select" onchange="loadAll()">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">Last 90 days</option>
+        <option value="365">This year</option>
+      </select>
+      <button class="export-btn" onclick="exportCSV()">Export CSV</button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Gross Gaming Revenue</div>
+      <div class="kpi-val" id="kpi-ggr">$248,540</div>
+      <div class="kpi-change up" id="kpi-ggr-c">+12.4% vs prev</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Bets</div>
+      <div class="kpi-val" id="kpi-bets">94,210</div>
+      <div class="kpi-change up" id="kpi-bets-c">+8.1%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Active Players</div>
+      <div class="kpi-val" id="kpi-players">3,847</div>
+      <div class="kpi-change up" id="kpi-players-c">+5.2%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Avg Bet Size</div>
+      <div class="kpi-val" id="kpi-avg">$26.40</div>
+      <div class="kpi-change down" id="kpi-avg-c">-1.3%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Avg RTP</div>
+      <div class="kpi-val" id="kpi-rtp">96.2%</div>
+      <div class="kpi-change up" id="kpi-rtp-c">stable</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-bar">
+    <div class="rtab on" onclick="switchRTab('overview',this)">Overview</div>
+    <div class="rtab" onclick="switchRTab('providers',this)">By Provider</div>
+    <div class="rtab" onclick="switchRTab('players',this)">By Player</div>
+    <div class="rtab" onclick="switchRTab('games',this)">By Game</div>
+    <div class="rtab" onclick="switchRTab('financial',this)">Financial</div>
+  </div>
+
+  <!-- OVERVIEW TAB -->
+  <div id="rtab-overview">
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">Revenue over time <span class="chart-subtitle" id="revenue-total"></span></div>
+        <canvas id="chart-revenue" height="220"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Revenue by category</div>
+        <canvas id="chart-category" height="220"></canvas>
+      </div>
+    </div>
+    <div class="charts-row2">
+      <div class="chart-card">
+        <div class="chart-title">Deposits vs Withdrawals</div>
+        <canvas id="chart-dep-wd" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">New players / day</div>
+        <canvas id="chart-players" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Bets by hour</div>
+        <canvas id="chart-hourly" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROVIDERS TAB -->
+  <div id="rtab-providers" style="display:none">
+    <div class="charts-row" style="margin-bottom:16px">
+      <div class="chart-card">
+        <div class="chart-title">GGR by provider</div>
+        <canvas id="chart-prov-bar" height="240"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Market share</div>
+        <canvas id="chart-prov-pie" height="240"></canvas>
+      </div>
+    </div>
+    <div class="provider-table">
+      <div class="chart-title">Provider breakdown</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Provider</th><th>Category</th><th>Bets</th><th>GGR</th><th>RTP</th><th>Players</th><th>Trend</th></tr></thead>
+          <tbody id="prov-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYERS TAB -->
+  <div id="rtab-players" style="display:none">
+    <div class="charts-row" style="margin-bottom:16px">
+      <div class="chart-card">
+        <div class="chart-title">Player activity</div>
+        <canvas id="chart-player-activity" height="240"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Top 10 players</div>
+        <div class="table-wrap" style="margin-top:8px">
+          <table>
+            <thead><tr><th>Player</th><th>Total bets</th><th>GGR</th><th>Status</th></tr></thead>
+            <tbody id="top-players-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAMES TAB -->
+  <div id="rtab-games" style="display:none">
+    <div class="charts-row" style="margin-bottom:16px">
+      <div class="chart-card">
+        <div class="chart-title">Top games by GGR</div>
+        <canvas id="chart-games-bar" height="260"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Games by category</div>
+        <canvas id="chart-games-cat" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINANCIAL TAB -->
+  <div id="rtab-financial" style="display:none">
+    <div class="charts-row" style="margin-bottom:16px">
+      <div class="chart-card">
+        <div class="chart-title">Deposit methods</div>
+        <canvas id="chart-dep-methods" height="260"></canvas>
+      </div>
+      <div class="chart-card" style="display:flex;flex-direction:column;gap:0">
+        <div class="chart-title">Financial summary</div>
+        <div class="summary-grid">
+          <div>
+            <div class="summary-item"><span style="color:var(--text2)">Total deposits</span><span style="color:#1D9E75;font-weight:500">$1,248,300</span></div>
+            <div class="summary-item"><span style="color:var(--text2)">Total withdrawals</span><span style="color:#E24B4A;font-weight:500">$891,400</span></div>
+            <div class="summary-item"><span style="color:var(--text2)">Net revenue</span><span style="font-weight:500">$356,900</span></div>
+            <div class="summary-item"><span style="color:var(--text2)">Bonus cost</span><span style="color:#BA7517;font-weight:500">$48,200</span></div>
+            <div class="summary-item"><span style="color:var(--text2)">Net GGR</span><span style="font-weight:500;color:var(--purple)">$248,540</span></div>
+          </div>
+          <div>
+            <div class="summary-item"><span style="color:var(--text2)">Pending withdrawals</span><span style="color:#BA7517;font-weight:500">$18,200</span></div>
+            <div class="summary-item"><span style="color:var(--text2)">Pending deposits</span><span style="font-weight:500">$3,400</span></div>
+            <div class="summary-item"><span style="color:var(--text2)">Rejected transactions</span><span style="font-weight:500">47</span></div>
+            <div class="summary-item"><span style="color:var(--text2)">Avg deposit size</span><span style="font-weight:500">$182</span></div>
+            <div class="summary-item"><span style="color:var(--text2)">Avg withdrawal size</span><span style="font-weight:500">$340</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Monthly P&L</div>
+      <canvas id="chart-pnl" height="180"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Chart defaults ───────────────────────────────────────────
+Chart.defaults.color = '#888';
+Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+Chart.defaults.font.size = 11;
+
+const PURPLE = '#534AB7'; const GREEN = '#1D9E75';
+const AMBER  = '#BA7517'; const DANGER = '#E24B4A';
+const BLUE   = '#378ADD'; const TEAL  = '#1D9E75';
+const COLORS = [PURPLE, GREEN, AMBER, BLUE, '#D4537E', '#5DCAA5'];
+
+// ── Data generators ──────────────────────────────────────────
+function genDays(n) {
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(); d.setDate(d.getDate() - (n - 1 - i));
+    return d.toLocaleDateString('en', { month: 'short', day: 'numeric' });
+  });
+}
+function genRandArr(n, min, max) {
+  return Array.from({ length: n }, () => Math.floor(Math.random() * (max - min) + min));
+}
+
+// Keep chart instances for destroy on reload
+const charts = {};
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+// ── Build all charts ─────────────────────────────────────────
+function loadAll() {
+  const days = parseInt(document.getElementById('period-select').value);
+  buildRevenueChart(days);
+  buildCategoryChart();
+  buildDepWdChart(days);
+  buildPlayersChart(days);
+  buildHourlyChart();
+  buildProviderCharts();
+  buildTopPlayers();
+  buildGamesCharts();
+  buildFinancialCharts(days);
+}
+
+// ── Revenue over time ────────────────────────────────────────
+function buildRevenueChart(days) {
+  destroyChart('revenue');
+  const labels = genDays(days);
+  const ggr    = genRandArr(days, 5000, 18000);
+  const total  = ggr.reduce((s, v) => s + v, 0);
+  document.getElementById('revenue-total').textContent = '$' + total.toLocaleString() + ' total';
+
+  charts['revenue'] = new Chart(document.getElementById('chart-revenue'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'GGR ($)',
+        data: ggr,
+        borderColor: PURPLE,
+        backgroundColor: PURPLE + '18',
+        fill: true,
+        tension: 0.4,
+        pointRadius: days > 30 ? 0 : 3,
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#eee' } } } }
+  });
+}
+
+// ── Category donut ───────────────────────────────────────────
+function buildCategoryChart() {
+  destroyChart('category');
+  charts['category'] = new Chart(document.getElementById('chart-category'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Slots', 'Live Casino', 'Sportsbook', 'Crash Games'],
+      datasets: [{ data: [181400, 74300, 34440, 12000], backgroundColor: COLORS, borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: { responsive: true, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
+  });
+}
+
+// ── Deposits vs Withdrawals ──────────────────────────────────
+function buildDepWdChart(days) {
+  destroyChart('dep-wd');
+  const labels = genDays(Math.min(days, 14));
+  charts['dep-wd'] = new Chart(document.getElementById('chart-dep-wd'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Deposits',    data: genRandArr(labels.length, 8000, 25000), backgroundColor: GREEN + 'cc' },
+        { label: 'Withdrawals', data: genRandArr(labels.length, 4000, 14000), backgroundColor: DANGER + 'cc' }
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: false }, y: { beginAtZero: true } } }
+  });
+}
+
+// ── New players ──────────────────────────────────────────────
+function buildPlayersChart(days) {
+  destroyChart('players');
+  const labels = genDays(Math.min(days, 14));
+  charts['players'] = new Chart(document.getElementById('chart-players'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ label: 'New players', data: genRandArr(labels.length, 5, 40), backgroundColor: BLUE + 'cc' }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+}
+
+// ── Bets by hour ─────────────────────────────────────────────
+function buildHourlyChart() {
+  destroyChart('hourly');
+  const hours = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2,'0')}:00`);
+  const peak  = [80,60,40,30,25,30,50,90,130,160,180,190,200,195,185,200,220,240,260,240,200,170,140,100];
+  charts['hourly'] = new Chart(document.getElementById('chart-hourly'), {
+    type: 'line',
+    data: { labels: hours, datasets: [{ label: 'Bets', data: peak, borderColor: AMBER, backgroundColor: AMBER + '18', fill: true, tension: 0.4, pointRadius: 0 }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+}
+
+// ── Provider bar + pie ───────────────────────────────────────
+const provData = [
+  { name: 'Pragmatic Play',  cat: 'Slots/Live', bets: 38400, ggr: 98200,  rtp: 96.5, players: 1420, trend: '+14%' },
+  { name: 'Evolution Gaming',cat: 'Live',       bets: 22100, ggr: 74300,  rtp: 97.1, players: 890,  trend: '+9%'  },
+  { name: 'Amatic',          cat: 'Slots',      bets: 14800, ggr: 41600,  rtp: 95.8, players: 640,  trend: '+2%'  },
+  { name: 'Sportsbook',      cat: 'Sports',     bets: 18910, ggr: 34440,  rtp: 94.2, players: 780,  trend: '+21%' },
+  { name: 'NetEnt',          cat: 'Slots',      bets: 7200,  ggr: 18100,  rtp: 96.1, players: 310,  trend: '-3%'  },
+  { name: 'Microgaming',     cat: 'Slots',      bets: 5400,  ggr: 14200,  rtp: 95.9, players: 240,  trend: '+1%'  },
+];
+
+function buildProviderCharts() {
+  destroyChart('prov-bar');
+  destroyChart('prov-pie');
+
+  charts['prov-bar'] = new Chart(document.getElementById('chart-prov-bar'), {
+    type: 'bar',
+    data: {
+      labels: provData.map(p => p.name),
+      datasets: [{ label: 'GGR ($)', data: provData.map(p => p.ggr), backgroundColor: COLORS }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } }, indexAxis: 'y' }
+  });
+
+  charts['prov-pie'] = new Chart(document.getElementById('chart-prov-pie'), {
+    type: 'pie',
+    data: {
+      labels: provData.map(p => p.name),
+      datasets: [{ data: provData.map(p => p.ggr), backgroundColor: COLORS, borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } } }
+  });
+
+  document.getElementById('prov-tbody').innerHTML = provData.map(p => {
+    const isUp = p.trend.startsWith('+');
+    return `<tr>
+      <td style="font-weight:500">${p.name}</td>
+      <td>${p.cat}</td>
+      <td>${p.bets.toLocaleString()}</td>
+      <td style="color:${GREEN};font-weight:500">$${p.ggr.toLocaleString()}</td>
+      <td>${p.rtp}%</td>
+      <td>${p.players.toLocaleString()}</td>
+      <td><span class="trend-badge ${isUp?'trend-up':'trend-down'}">${p.trend}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Top players ──────────────────────────────────────────────
+function buildTopPlayers() {
+  destroyChart('player-activity');
+  const labels = genDays(14);
+  charts['player-activity'] = new Chart(document.getElementById('chart-player-activity'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Active',     data: genRandArr(14, 200, 500),  borderColor: GREEN,  backgroundColor: GREEN + '18',  fill: true, tension: 0.4, pointRadius: 0 },
+        { label: 'New',        data: genRandArr(14, 10,  60),   borderColor: PURPLE, backgroundColor: PURPLE + '18', fill: true, tension: 0.4, pointRadius: 0 },
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+  });
+
+  const players = [
+    { name: 'khalil_pro',   bets: '$48,200', ggr: '$9,840', status: 'active' },
+    { name: 'player_karim', bets: '$31,400', ggr: '$6,280', status: 'active' },
+    { name: 'sara_wins',    bets: '$22,100', ggr: '$4,420', status: 'active' },
+    { name: 'lucky_ahmed',  bets: '$18,900', ggr: '$3,780', status: 'kyc_pending' },
+    { name: 'youssef99',    bets: '$12,300', ggr: '$2,460', status: 'suspended' },
+  ];
+  const colors = { active:'#1D9E75', kyc_pending:'#BA7517', suspended:'#E24B4A' };
+  document.getElementById('top-players-tbody').innerHTML = players.map(p =>
+    `<tr><td>${p.name}</td><td>${p.bets}</td><td style="color:${GREEN};font-weight:500">${p.ggr}</td><td><span style="background:${colors[p.status]}22;color:${colors[p.status]};padding:2px 7px;border-radius:99px;font-size:10px">${p.status}</span></td></tr>`
+  ).join('');
+}
+
+// ── Games charts ──────────────────────────────────────────────
+const gamesData = [
+  { name: 'Gates of Olympus', cat: 'Slots', ggr: 42000 },
+  { name: 'Lightning Roulette', cat: 'Live', ggr: 38500 },
+  { name: 'Sweet Bonanza',    cat: 'Slots', ggr: 31200 },
+  { name: 'Crazy Time',       cat: 'Live',  ggr: 27800 },
+  { name: 'Book of Ra',       cat: 'Slots', ggr: 21400 },
+  { name: 'Wolf Gold',        cat: 'Slots', ggr: 18700 },
+  { name: 'Blackjack VIP',    cat: 'Live',  ggr: 16200 },
+  { name: 'Sportsbook Mix',   cat: 'Sports',ggr: 14400 },
+];
+function buildGamesCharts() {
+  destroyChart('games-bar'); destroyChart('games-cat');
+  charts['games-bar'] = new Chart(document.getElementById('chart-games-bar'), {
+    type: 'bar',
+    data: {
+      labels: gamesData.map(g => g.name),
+      datasets: [{ label: 'GGR ($)', data: gamesData.map(g => g.ggr), backgroundColor: gamesData.map((_,i) => COLORS[i % COLORS.length]) }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } }, indexAxis: 'y' }
+  });
+
+  const catMap = {};
+  gamesData.forEach(g => { catMap[g.cat] = (catMap[g.cat] || 0) + g.ggr; });
+  charts['games-cat'] = new Chart(document.getElementById('chart-games-cat'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(catMap),
+      datasets: [{ data: Object.values(catMap), backgroundColor: COLORS, borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: { responsive: true, cutout: '60%', plugins: { legend: { position: 'bottom' } } }
+  });
+}
+
+// ── Financial charts ──────────────────────────────────────────
+function buildFinancialCharts(days) {
+  destroyChart('dep-methods'); destroyChart('pnl');
+
+  charts['dep-methods'] = new Chart(document.getElementById('chart-dep-methods'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Credit Card', 'Bank Transfer', 'Crypto', 'E-Wallet'],
+      datasets: [{ data: [42, 28, 20, 10], backgroundColor: COLORS, borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: { responsive: true, cutout: '55%', plugins: { legend: { position: 'bottom' } } }
+  });
+
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].slice(0,6);
+  charts['pnl'] = new Chart(document.getElementById('chart-pnl'), {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'Revenue', data: [180000,195000,210000,198000,220000,248540], backgroundColor: PURPLE + 'cc' },
+        { label: 'Costs',   data: [60000, 65000, 68000, 62000, 70000, 78000],  backgroundColor: DANGER + 'cc' },
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+  });
+}
+
+// ── Tabs ──────────────────────────────────────────────────────
+function switchRTab(id, el) {
+  document.querySelectorAll('.rtab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  ['overview','providers','players','games','financial'].forEach(t => {
+    const el = document.getElementById('rtab-'+t);
+    if (el) el.style.display = t === id ? 'block' : 'none';
+  });
+}
+
+// ── Export CSV ────────────────────────────────────────────────
+function exportCSV() {
+  const rows = [['Provider','Category','Bets','GGR','RTP','Players','Trend']];
+  provData.forEach(p => rows.push([p.name, p.cat, p.bets, p.ggr, p.rtp + '%', p.players, p.trend]));
+  const csv  = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = `casino_report_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ── Init ──────────────────────────────────────────────────────
+loadAll();
+</script>
+</body>
+</html>

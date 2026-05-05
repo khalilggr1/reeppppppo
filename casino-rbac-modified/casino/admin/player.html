@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Player Detail — 777Casino Admin</title>
+  <link rel="stylesheet" href="../css/admin.css"/>
+  <style>
+    .detail-wrap{padding:20px;max-width:1100px;margin:0 auto}
+    .back-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer;margin-bottom:18px;padding:6px 12px;border-radius:var(--radius);border:0.5px solid var(--border)}
+    .back-btn:hover{background:var(--bg3)}
+    .player-header{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:20px}
+    .ph-avatar{width:56px;height:56px;border-radius:50%;background:#F1EFE8;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;color:#444441}
+    .ph-name{font-size:18px;font-weight:500}
+    .ph-meta{font-size:12px;color:var(--text2);margin-top:4px}
+    .ph-status{display:inline-block;padding:3px 12px;border-radius:99px;font-size:12px;font-weight:500;margin-top:6px}
+    .s-active{background:rgba(29,158,117,.12);color:#0F6E56}
+    .s-suspended{background:rgba(226,75,74,.12);color:#A32D2D}
+    .s-kyc_pending{background:rgba(186,117,23,.12);color:#633806}
+    .ph-balance{text-align:right}
+    .ph-bal-label{font-size:11px;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+    .ph-bal-amount{font-size:32px;font-weight:600;color:var(--purple)}
+    .ph-bal-note{font-size:11px;color:var(--text3);margin-top:4px}
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+    .stat-card{background:var(--bg3);border-radius:var(--radius);padding:12px 14px}
+    .stat-label{font-size:11px;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+    .stat-val{font-size:20px;font-weight:600}
+    .card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:16px}
+    .card-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .card-title{font-size:13px;font-weight:500}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th{text-align:left;padding:7px 10px;color:var(--text2);border-bottom:0.5px solid var(--border);font-weight:400;white-space:nowrap}
+    td{padding:9px 10px;border-bottom:0.5px solid var(--border);color:var(--text);white-space:nowrap}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:var(--bg3)}
+    .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:500}
+    .b-credit_in{background:rgba(29,158,117,.12);color:#0F6E56}
+    .b-credit_out{background:rgba(226,75,74,.12);color:#A32D2D}
+    .amt-pos{color:#1D9E75;font-weight:600}
+    .amt-neg{color:#E24B4A;font-weight:600}
+    .credit-box{background:var(--bg3);border-radius:var(--radius-lg);padding:18px;margin-bottom:16px}
+    .credit-box-title{font-size:13px;font-weight:500;margin-bottom:14px}
+    .credit-form{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+    .credit-form .form-group{flex:1;min-width:120px}
+    .form-group{display:flex;flex-direction:column;gap:4px}
+    .form-group label{font-size:12px;color:var(--text2)}
+    input,select{background:var(--bg2);border:0.5px solid var(--border2);color:var(--text);border-radius:var(--radius);padding:7px 10px;font-size:13px;width:100%;outline:none}
+    input:focus,select:focus{border-color:var(--purple)}
+    .tabs{display:flex;gap:0;border-bottom:0.5px solid var(--border);margin-bottom:16px}
+    .tab{padding:8px 18px;font-size:13px;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+    .tab:hover{color:var(--text)}
+    .tab.on{color:var(--purple);border-bottom-color:var(--purple);font-weight:500}
+    .tab-pane{display:none}.tab-pane.show{display:block}
+    .timeline{display:flex;flex-direction:column;gap:0}
+    .tl-item{display:flex;gap:14px;padding:12px 0;border-bottom:0.5px solid var(--border)}
+    .tl-item:last-child{border-bottom:none}
+    .tl-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px}
+    .tl-in{background:rgba(29,158,117,.12)}
+    .tl-out{background:rgba(226,75,74,.12)}
+    .tl-title{font-size:13px;font-weight:500;margin-bottom:2px}
+    .tl-meta{font-size:11px;color:var(--text2)}
+    .tl-amount{margin-left:auto;text-align:right;font-size:14px;font-weight:600}
+    @media(max-width:700px){.player-header{grid-template-columns:auto 1fr};.ph-balance{display:none}.stats-row{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+<div class="detail-wrap">
+  <div class="back-btn" onclick="history.back()">← Back to Admin</div>
+
+  <!-- Player header -->
+  <div class="player-header">
+    <div class="ph-avatar" id="ph-avatar">?</div>
+    <div>
+      <div class="ph-name"    id="ph-name">Loading...</div>
+      <div class="ph-meta"    id="ph-meta"></div>
+      <div class="ph-status"  id="ph-status"></div>
+    </div>
+    <div class="ph-balance">
+      <div class="ph-bal-label">Balance (live)</div>
+      <div class="ph-bal-amount" id="ph-balance">$0.00</div>
+      <div class="ph-bal-note" id="ph-parent-note"></div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Total Received</div><div class="stat-val amt-pos" id="st-in">$0</div></div>
+    <div class="stat-card"><div class="stat-label">Total Withdrawn</div><div class="stat-val amt-neg" id="st-out">$0</div></div>
+    <div class="stat-card"><div class="stat-label">Transactions</div><div class="stat-val" id="st-count">0</div></div>
+    <div class="stat-card"><div class="stat-label">Account Status</div><div class="stat-val" id="st-status" style="font-size:14px">—</div></div>
+  </div>
+
+  <!-- Credit actions (for my direct subordinate only) -->
+  <div class="credit-box" id="credit-box" style="display:none">
+    <div class="credit-box-title">💳 Credit Management</div>
+    <div class="credit-form">
+      <div class="form-group">
+        <label>Amount ($)</label>
+        <input type="number" id="cr-amount" placeholder="100" min="1" step="0.01" oninput="updateCreditPreview()"/>
+      </div>
+      <div class="form-group">
+        <label>Note</label>
+        <input type="text" id="cr-note" placeholder="Reason..."/>
+      </div>
+      <div class="form-group" style="min-width:unset">
+        <label>&nbsp;</label>
+        <button class="btn-primary" id="deposit-btn" onclick="doTransfer('deposit')" style="white-space:nowrap">↓ Deposit</button>
+      </div>
+      <div class="form-group" style="min-width:unset">
+        <label>&nbsp;</label>
+        <button class="btn-sm" id="withdraw-btn" onclick="doTransfer('withdraw')" style="border-color:#E24B4A;color:#E24B4A;padding:7px 14px;white-space:nowrap">↑ Withdraw</button>
+      </div>
+    </div>
+    <div id="cr-preview" style="font-size:12px;color:var(--text2);margin-top:8px"></div>
+    <div id="cr-error"   style="font-size:12px;color:#E24B4A;margin-top:6px;display:none"></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="card">
+    <div class="tabs">
+      <div class="tab on"  onclick="switchTab('history',this)">Credit History</div>
+      <div class="tab"     onclick="switchTab('info',this)">Account Info</div>
+      <div class="tab"     onclick="switchTab('actions',this)">Actions</div>
+    </div>
+
+    <!-- Credit History -->
+    <div class="tab-pane show" id="tab-history">
+      <div class="timeline" id="txn-timeline"></div>
+    </div>
+
+    <!-- Account Info -->
+    <div class="tab-pane" id="tab-info">
+      <table>
+        <tbody id="info-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Actions -->
+    <div class="tab-pane" id="tab-actions">
+      <div style="display:flex;flex-direction:column;gap:10px;max-width:400px">
+        <button class="btn-sm" id="suspend-btn" onclick="toggleSuspend()" style="padding:10px;font-size:13px">Suspend Account</button>
+        <button class="btn-sm" onclick="resetPassword()" style="padding:10px;font-size:13px">Reset Password</button>
+        <button class="btn-sm" onclick="approveKYC()" style="padding:10px;font-size:13px;color:var(--green);border-color:var(--green)" id="kyc-btn">Approve KYC</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+'use strict';
+const fmt = v => '$' + parseFloat(v||0).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+// ── Get player ID from URL params ─────────────────────────────
+const params   = new URLSearchParams(window.location.search);
+const playerId = params.get('id');
+
+let playerData    = null;
+let myData        = null;
+let canManage     = false;
+
+window.addEventListener('DOMContentLoaded', async () => {
+  if (!Auth.isLoggedIn() || !playerId) { window.location.href='index.html'; return; }
+
+  try {
+    // Get my data and player data in parallel
+    const [meRes, creditRes] = await Promise.all([
+      API.me(),
+      API.creditBalance(),
+    ]);
+
+    myData   = meRes.user;
+    const allSubs = creditRes.subordinates || [];
+
+    // Fetch all users to find this player
+    const { users } = await API.getUsers({ limit: 200 });
+    playerData = users.find(u => u.id === playerId);
+
+    if (!playerData) {
+      document.querySelector('.detail-wrap').innerHTML = '<div style="padding:40px;text-align:center;color:var(--text2)">Player not found.</div>';
+      return;
+    }
+
+    // Check if this player is my direct subordinate
+    canManage = allSubs.some(s => s.id === playerId);
+
+    renderHeader();
+    renderStats();
+    await renderHistory();
+    renderInfo();
+    setupActions();
+
+    if (canManage) {
+      document.getElementById('credit-box').style.display = 'block';
+    }
+  } catch(err) {
+    showToast(err.message, 'error');
+  }
+});
+
+// ── Render header ─────────────────────────────────────────────
+function renderHeader() {
+  const p = playerData;
+  const initials = p.username.substring(0,2).toUpperCase();
+  document.getElementById('ph-avatar').textContent  = initials;
+  document.getElementById('ph-name').textContent    = p.username;
+  document.getElementById('ph-meta').textContent    = `${p.role} · Joined ${p.created_at?.slice(0,10)||'—'}`;
+  document.getElementById('ph-balance').textContent = fmt(p.balance);
+  document.getElementById('ph-parent-note').textContent = canManage ? 'Your direct account' : 'View only';
+
+  const statusEl = document.getElementById('ph-status');
+  const statusMap = { active:'Active', suspended:'Suspended', kyc_pending:'KYC Pending' };
+  const clsMap    = { active:'s-active', suspended:'s-suspended', kyc_pending:'s-kyc_pending' };
+  statusEl.textContent = statusMap[p.status] || p.status;
+  statusEl.className   = 'ph-status ' + (clsMap[p.status] || 's-kyc_pending');
+
+  document.title = `${p.username} — Admin`;
+}
+
+// ── Stats ──────────────────────────────────────────────────────
+function renderStats() {
+  document.getElementById('st-status').textContent = playerData.status;
+}
+
+// ── Transaction history ────────────────────────────────────────
+async function renderHistory() {
+  const timeline = document.getElementById('txn-timeline');
+  timeline.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text2)">Loading from database...</div>';
+
+  try {
+    // Get all transactions and filter for this player
+    const { history } = await API.creditHistory();
+    // Filter by counterpart (this player was involved)
+    const relevant = history.filter(t =>
+      t.player_id === playerId || t.counterpart_id === playerId
+    );
+
+    if (!relevant.length) {
+      timeline.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text2)">No credit transactions yet</div>';
+      // Update stats
+      document.getElementById('st-count').textContent = 0;
+      document.getElementById('st-in').textContent    = fmt(0);
+      document.getElementById('st-out').textContent   = fmt(0);
+      return;
+    }
+
+    const totalIn  = relevant.filter(t=>t.type==='credit_in').reduce((s,t)=>s+t.amount,0);
+    const totalOut = relevant.filter(t=>t.type==='credit_out').reduce((s,t)=>s+t.amount,0);
+    document.getElementById('st-count').textContent = relevant.length;
+    document.getElementById('st-in').textContent    = fmt(totalIn);
+    document.getElementById('st-out').textContent   = fmt(totalOut);
+
+    timeline.innerHTML = relevant.map(t => {
+      const isIn   = t.type === 'credit_in';
+      const icon   = isIn ? '↓' : '↑';
+      const dotCls = isIn ? 'tl-in' : 'tl-out';
+      const amtCls = isIn ? 'amt-pos' : 'amt-neg';
+      return `<div class="tl-item">
+        <div class="tl-dot ${dotCls}">${icon}</div>
+        <div>
+          <div class="tl-title">${isIn ? 'Received from' : 'Sent to'} <strong>${isIn ? t.counterpart_username||'?' : t.counterpart_username||'?'}</strong></div>
+          <div class="tl-meta">${t.note||'—'} · Bal: ${fmt(t.balance_before)} → ${fmt(t.balance_after)} · ${new Date(t.created_at).toLocaleString('en',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+        </div>
+        <div class="tl-amount ${amtCls}">${isIn?'+':'-'}${fmt(t.amount)}</div>
+      </div>`;
+    }).join('');
+  } catch(err) {
+    timeline.innerHTML = `<div style="padding:20px;color:#E24B4A">${err.message}</div>`;
+  }
+}
+
+// ── Account info table ────────────────────────────────────────
+function renderInfo() {
+  const p = playerData;
+  const rows = [
+    ['User ID',    p.id],
+    ['Username',   p.username],
+    
+    ['Role',       p.role],
+    ['Status',     p.status],
+    ['Balance',    fmt(p.balance)],
+    ['Parent ID',  p.parentId || '—'],
+    ['Joined',     p.created_at?.slice(0,19).replace('T',' ')||'—'],
+  ];
+  document.getElementById('info-tbody').innerHTML = rows.map(([k,v]) =>
+    `<tr><td style="color:var(--text2);width:140px">${k}</td><td style="font-weight:500">${v}</td></tr>`
+  ).join('');
+}
+
+// ── Actions ───────────────────────────────────────────────────
+function setupActions() {
+  const suspBtn = document.getElementById('suspend-btn');
+  if (playerData.status === 'suspended') {
+    suspBtn.textContent = 'Unlock Account';
+    suspBtn.style.color = 'var(--green)';
+    suspBtn.style.borderColor = 'var(--green)';
+  }
+  if (playerData.status !== 'kyc_pending') {
+    document.getElementById('kyc-btn').style.display = 'none';
+  }
+  if (!canManage) {
+    suspBtn.disabled = true;
+    suspBtn.style.opacity = '.4';
+    document.getElementById('kyc-btn').disabled = true;
+  }
+}
+
+async function toggleSuspend() {
+  try {
+    const { status } = await API.suspendUser(playerId);
+    playerData.status = status;
+    showToast(`Account ${status}`);
+    renderHeader();
+    setupActions();
+  } catch(err) { showToast(err.message, 'error'); }
+}
+
+async function resetPassword() {
+  const newPw = prompt('Enter new password for ' + (playerData?.username || 'this player') + ':');
+  if (!newPw || newPw.length < 4) return;
+  try {
+    const res = await fetch('/api/auth/set-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + Auth.getToken() },
+      body: JSON.stringify({ user_id: playerId, new_password: newPw }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    showToast(data.message || 'Password updated ✅');
+  } catch(e) { showToast(e.message, 'error'); }
+}
+function approveKYC() {
+  showToast('KYC approved ✅');
+  document.getElementById('kyc-btn').style.display = 'none';
+}
+
+// ── Credit transfer ────────────────────────────────────────────
+function updateCreditPreview() {
+  const amt    = parseFloat(document.getElementById('cr-amount').value) || 0;
+  const myBal  = myData?.balance || 0;
+  const subBal = playerData?.balance || 0;
+  document.getElementById('cr-preview').textContent =
+    `Deposit: my balance ${fmt(myBal)} → ${fmt(myBal - amt)}  |  Their balance ${fmt(subBal)} → ${fmt(subBal + amt)}`;
+}
+
+async function doTransfer(type) {
+  const amt  = parseFloat(document.getElementById('cr-amount').value);
+  const note = document.getElementById('cr-note').value.trim();
+  const errEl = document.getElementById('cr-error');
+  errEl.style.display = 'none';
+
+  if (!amt || amt <= 0) { errEl.textContent = 'Enter a valid amount'; errEl.style.display='block'; return; }
+
+  const btn = document.getElementById(type === 'deposit' ? 'deposit-btn' : 'withdraw-btn');
+  showLoading(btn, '...');
+
+  try {
+    let result;
+    if (type === 'deposit') {
+      result = await API.creditDeposit(playerId, amt, note);
+      playerData.balance = result.receiver.new_balance;
+      myData.balance     = result.sender.new_balance;
+    } else {
+      result = await API.creditWithdraw(playerId, amt, note);
+      playerData.balance = result.from.new_balance;
+      myData.balance     = result.to.new_balance;
+    }
+    // Update display from API response
+    document.getElementById('ph-balance').textContent = fmt(playerData.balance);
+    showToast(result.message);
+    await renderHistory();
+    document.getElementById('cr-amount').value = '';
+    document.getElementById('cr-note').value   = '';
+  } catch(err) {
+    errEl.textContent   = err.message;
+    errEl.style.display = 'block';
+  } finally { hideLoading(btn); }
+}
+
+// ── Tabs ───────────────────────────────────────────────────────
+function switchTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tab-pane').forEach(t=>t.classList.remove('show'));
+  el.classList.add('on');
+  document.getElementById('tab-'+id).classList.add('show');
+}
+</script>
+</body>
+</html>

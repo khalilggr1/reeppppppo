@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Account — 777Casino</title>
+  <link rel="stylesheet" href="css/main.css"/>
+  <style>
+    .profile-wrap{max-width:900px;margin:0 auto;padding:24px;display:grid;grid-template-columns:260px 1fr;gap:20px}
+    .profile-card{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:14px}
+    .avatar{width:64px;height:64px;border-radius:50%;background:#534AB7;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600;color:#fff;margin:0 auto 12px}
+    .p-name{text-align:center;font-size:16px;font-weight:500;color:var(--text)}
+    .p-role{text-align:center;font-size:12px;color:var(--text2);margin-top:3px}
+    .status-pill{display:inline-block;padding:3px 12px;border-radius:99px;font-size:11px;font-weight:500}
+    .s-active{background:rgba(29,158,117,.15);color:#1D9E75}
+    .s-pending{background:rgba(186,117,23,.15);color:#BA7517}
+    .s-suspended{background:rgba(226,75,74,.15);color:#E24B4A}
+    .balance-card{background:linear-gradient(135deg,#1a1a3e,#0f0f2a);border:1px solid #2a2a4a;border-radius:14px;padding:24px;text-align:center;margin-bottom:14px}
+    .bal-label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+    .bal-amount{font-size:40px;font-weight:700;color:#a78bfa}
+    .bal-note{font-size:11px;color:#666;margin-top:10px}
+    .stat-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+    .stat-row:last-child{border-bottom:none}
+    .stat-k{color:var(--text2)}.stat-v{font-weight:500}
+    .tab-bar{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:16px}
+    .tab{padding:9px 18px;font-size:13px;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+    .tab:hover{color:var(--text)}
+    .tab.on{color:#a78bfa;border-bottom-color:#534AB7;font-weight:500}
+    .tab-content{display:none}.tab-content.show{display:block}
+    .gh-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px}
+    .gh-row:last-child{border-bottom:none}
+    .gh-icon{width:36px;height:36px;border-radius:8px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+    .gh-name{font-weight:500;color:var(--text);margin-bottom:2px}
+    .gh-meta{font-size:11px;color:var(--text2)}
+    .win-pos{color:#1D9E75;font-weight:600}
+    .win-neg{color:#E24B4A;font-weight:600}
+    .notif-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+    .notif-row:last-child{border-bottom:none}
+    .nd{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+    .nd-success{background:#1D9E75}.nd-info{background:#534AB7}.nd-warning{background:#BA7517}
+    @media(max-width:700px){.profile-wrap{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-logo">777Casino</div>
+  <div class="nav-links">
+    <a class="nl" href="index.html">Casino</a>
+    <a class="nl" href="sportsbook.html">Sportsbook</a>
+    <a class="nl active">My Account</a>
+  </div>
+  <div class="nav-right">
+    <div class="balance" id="nav-balance">$0.00</div>
+    <button class="btn-outline" onclick="Auth.logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="profile-wrap">
+
+  <!-- Sidebar -->
+  <div>
+    <div class="profile-card" style="text-align:center">
+      <div class="avatar" id="p-avatar">?</div>
+      <div class="p-name" id="p-name">—</div>
+      <div class="p-role">Player</div>
+      <div style="margin-top:8px"><span class="status-pill" id="p-status">Active</span></div>
+    </div>
+
+    <!-- Balance: display only, no action buttons -->
+    <div class="balance-card">
+      <div class="bal-label">Available Balance</div>
+      <div class="bal-amount" id="p-balance">$0.00</div>
+      <div class="bal-note">💡 To top up, contact your cashier</div>
+    </div>
+
+    <div class="profile-card">
+      <div class="stat-row"><span class="stat-k">Member since</span><span class="stat-v" id="p-since">—</span></div>
+      <div class="stat-row"><span class="stat-k">Total wagered</span><span class="stat-v" id="p-wagered">—</span></div>
+      <div class="stat-row"><span class="stat-k">Total won</span><span class="stat-v" id="p-won">—</span></div>
+      <div class="stat-row"><span class="stat-k">KYC status</span><span class="stat-v" id="p-kyc">—</span></div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:20px">
+      <div class="tab-bar">
+        <div class="tab on" onclick="switchTab('history',this)">Game History</div>
+        <div class="tab"    onclick="switchTab('settings',this)">Settings</div>
+        <div class="tab"    onclick="switchTab('notifs',this)">Notifications <span id="notif-badge" style="background:#534AB7;color:#fff;border-radius:99px;padding:1px 6px;font-size:10px;margin-left:4px">0</span></div>
+      </div>
+
+      <!-- GAME HISTORY -->
+      <div class="tab-content show" id="tab-history">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <select id="hist-cat" onchange="renderHistory()" style="font-size:12px">
+            <option value="">All games</option>
+            <option value="slots">Slots</option>
+            <option value="live">Live Casino</option>
+            <option value="sports">Sportsbook</option>
+          </select>
+          <select id="hist-res" onchange="renderHistory()" style="font-size:12px">
+            <option value="">All results</option>
+            <option value="win">Wins only</option>
+            <option value="loss">Losses only</option>
+          </select>
+        </div>
+        <div id="gh-list"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--text2)">
+          <button class="btn-sm" onclick="changePage(-1)">← Prev</button>
+          <span id="page-info">Page 1 / 1</span>
+          <button class="btn-sm" onclick="changePage(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="tab-content" id="tab-settings">
+        <div class="form-row">
+          <div class="form-group"><label>First name</label><input id="s-fname" placeholder="Karim"/></div>
+          <div class="form-group"><label>Last name</label><input id="s-lname" placeholder="Ben Ali"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Username</label><input id="s-username" type="text" readonly/></div>
+          <div class="form-group"><label>Phone</label><input id="s-phone" placeholder="+216 XX XXX XXX"/></div>
+        </div>
+        <button class="btn-primary" onclick="saveSettings()">Save changes</button>
+        <div style="border-top:1px solid var(--border);margin-top:20px;padding-top:20px">
+          <div style="font-size:13px;font-weight:500;margin-bottom:12px">Change password</div>
+          <div class="form-row">
+            <div class="form-group"><label>Current password</label><input id="s-curr" type="password" placeholder="••••••••"/></div>
+            <div class="form-group"><label>New password</label><input id="s-new" type="password" placeholder="Min 8 chars"/></div>
+          </div>
+          <button class="btn-outline" onclick="changePassword()">Update password</button>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="tab-content" id="tab-notifs">
+        <div id="notif-list" style="color:var(--text2);font-size:13px;text-align:center;padding:30px">No notifications yet</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+const GAME_HISTORY = [
+  {game:'Gates of Olympus',icon:'⚡',prov:'Pragmatic Play',cat:'slots', bet:10, win:84,  result:'win',  time:'Today 14:32'},
+  {game:'Lightning Roulette',icon:'🎡',prov:'Evolution',   cat:'live',  bet:25, win:0,   result:'loss', time:'Today 13:18'},
+  {game:'Sweet Bonanza',   icon:'🍭',prov:'Pragmatic Play',cat:'slots', bet:5,  win:46,  result:'win',  time:'Today 12:05'},
+  {game:'Man City vs Arsenal',icon:'⚽',prov:'Sportsbook', cat:'sports',bet:50, win:0,   result:'loss', time:'Yesterday'},
+  {game:'Book of Ra',      icon:'📖',prov:'Novomatic',     cat:'slots', bet:2,  win:0,   result:'loss', time:'Yesterday'},
+  {game:'Crazy Time',      icon:'🎡',prov:'Evolution',     cat:'live',  bet:15, win:120, result:'win',  time:'2 days ago'},
+  {game:'Starburst',       icon:'⭐',prov:'NetEnt',        cat:'slots', bet:1,  win:0,   result:'loss', time:'2 days ago'},
+  {game:'Real Madrid vs PSG',icon:'⚽',prov:'Sportsbook',  cat:'sports',bet:100,win:185, result:'win',  time:'3 days ago'},
+];
+
+let currentPage  = 1;
+const notifsList = [];
+
+window.addEventListener('DOMContentLoaded', async () => {
+  const cached = Auth.getUser();
+  if (!cached)                { window.location.href = '/';       return; }
+  if (cached.role !== 'user') { window.location.href = '/admin/'; return; }
+
+  // Always fetch live data from server — never trust cached balance
+  try {
+    const { user } = await API.me();
+    Auth.setUser(user); // update cache with server response
+    renderProfile(user);
+  } catch {
+    // Token expired or server down — fallback to cached then logout
+    Auth.logout();
+    return;
+  }
+  renderHistory();
+  initSocket();
+});
+
+function renderProfile(user) {
+  const initials = (user.username||'U').substring(0,2).toUpperCase();
+  document.getElementById('p-avatar').textContent   = initials;
+  document.getElementById('p-name').textContent     = user.username;
+
+  const statusEl = document.getElementById('p-status');
+  statusEl.textContent = {active:'Active',kyc_pending:'KYC Pending',suspended:'Suspended'}[user.status] || user.status;
+  statusEl.className   = 'status-pill ' + ({active:'s-active',kyc_pending:'s-pending',suspended:'s-suspended'}[user.status]||'s-pending');
+
+  const fmt = '$' + (user.balance||0).toLocaleString('en',{minimumFractionDigits:2});
+  document.getElementById('p-balance').textContent   = fmt;
+  document.getElementById('nav-balance').textContent = fmt;
+
+  document.getElementById('p-since').textContent   = user.created_at ? new Date(user.created_at).toLocaleDateString('en',{month:'short',year:'numeric'}) : 'Jan 2025';
+  document.getElementById('p-kyc').textContent     = user.status==='active' ? '✅ Verified' : '⏳ Pending';
+  document.getElementById('p-wagered').textContent = '$' + GAME_HISTORY.reduce((s,h)=>s+h.bet,0).toLocaleString();
+  document.getElementById('p-won').textContent     = '$' + GAME_HISTORY.filter(h=>h.result==='win').reduce((s,h)=>s+h.win,0).toLocaleString();
+
+  if (user.username) { const el = document.getElementById('s-username'); if(el) el.value = user.username; }
+}
+
+function renderHistory() {
+  const cat = document.getElementById('hist-cat').value;
+  const res = document.getElementById('hist-res').value;
+  let list  = GAME_HISTORY;
+  if (cat) list = list.filter(h=>h.cat===cat);
+  if (res) list = list.filter(h=>h.result===res);
+
+  const per   = 5;
+  const pages = Math.ceil(list.length/per)||1;
+  if (currentPage > pages) currentPage = pages;
+  const page  = list.slice((currentPage-1)*per, currentPage*per);
+  document.getElementById('page-info').textContent = `Page ${currentPage} / ${pages}`;
+
+  document.getElementById('gh-list').innerHTML = page.length ? page.map(h=>`
+    <div class="gh-row">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="gh-icon">${h.icon}</div>
+        <div>
+          <div class="gh-name">${h.game}</div>
+          <div class="gh-meta">${h.prov} · ${h.time}</div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:12px;color:var(--text2)">Bet: $${h.bet}</div>
+        <div class="${h.result==='win'?'win-pos':'win-neg'}">${h.result==='win'?'+$'+h.win:'-$'+h.bet}</div>
+      </div>
+    </div>`).join('')
+    : '<div style="text-align:center;color:var(--text2);padding:30px">No results found</div>';
+}
+
+function changePage(d) { if(currentPage+d<1) return; currentPage+=d; renderHistory(); }
+
+function switchTab(id,el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('show'));
+  el.classList.add('on');
+  document.getElementById('tab-'+id).classList.add('show');
+}
+
+function saveSettings()    { showToast('Settings saved ✅'); }
+async function changePassword() {
+  const c = document.getElementById('s-curr').value;
+  const n = document.getElementById('s-new').value;
+  if (!c||!n) return showToast('Fill both fields','error');
+  if (n.length<8) return showToast('Min 8 characters','error');
+  try { await API.changePassword(c,n); showToast('Password changed ✅'); document.getElementById('s-curr').value=''; document.getElementById('s-new').value=''; }
+  catch(e) { showToast(e.message,'error'); }
+}
+
+function addNotif(n) {
+  n.time = new Date().toISOString();
+  notifsList.unshift(n);
+  document.getElementById('notif-badge').textContent = notifsList.length;
+  document.getElementById('notif-list').innerHTML = notifsList.map(n=>`
+    <div class="notif-row">
+      <div class="nd nd-${n.type||'info'}"></div>
+      <div>
+        <div style="font-weight:500">${n.title}</div>
+        <div style="color:var(--text2);font-size:12px">${n.message}</div>
+        <div style="color:var(--text3);font-size:11px;margin-top:2px">${new Date(n.time).toLocaleTimeString()}</div>
+      </div>
+    </div>`).join('');
+}
+
+function initSocket() {
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/socket.io-client@4.7.2/dist/socket.io.min.js';
+  s.onload = () => {
+    const sock = window.io('http://localhost:5000',{auth:{token:Auth.getToken()},transports:['websocket','polling']});
+    // Balance pushed from server after a cashier deposits/withdraws
+    sock.on('balance:update',({balance})=>{
+      // Server is the source of truth — update display only
+      const f='$'+parseFloat(balance).toLocaleString('en',{minimumFractionDigits:2});
+      document.getElementById('p-balance').textContent=f;
+      document.getElementById('nav-balance').textContent=f;
+    });
+    sock.on('notification', n=>addNotif(n));
+  };
+  document.head.appendChild(s);
+}
+</script>
+</body>
+</html>

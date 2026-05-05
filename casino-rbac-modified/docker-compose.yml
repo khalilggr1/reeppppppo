@@ -1,0 +1,83 @@
+version: '3.8'
+
+services:
+
+  # ── MySQL Database ────────────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: casino_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root1234
+      MYSQL_DATABASE: casino_db
+      MYSQL_USER: casino_user
+      MYSQL_PASSWORD: casino_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - casino_mysql_data:/var/lib/mysql
+      - ./casino-backend/migrations/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis (sessions & cache) ──────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: casino_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - casino_redis_data:/data
+
+  # ── Node.js Backend ───────────────────────────────────────────
+  backend:
+    build:
+      context: ./casino-backend
+      dockerfile: Dockerfile
+    container_name: casino_backend
+    restart: always
+    environment:
+      PORT: 5000
+      NODE_ENV: production
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: casino_db
+      DB_USER: casino_user
+      DB_PASS: casino_pass
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: casino_super_secret_change_in_production
+      JWT_EXPIRES_IN: 7d
+      FRONTEND_URL: http://localhost
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - ./casino-backend:/app
+      - /app/node_modules
+
+  # ── Nginx (serves frontend + proxies API) ─────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: casino_nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./casino:/usr/share/nginx/html
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+    depends_on:
+      - backend
+
+volumes:
+  casino_mysql_data:
+  casino_redis_data:
